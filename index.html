@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123524">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<title>Crop Doctor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Noto+Sans:wght@400;600;800&family=Noto+Sans+Kannada:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+Telugu:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #123524;
+    --leaf: #2E7D4F;
+    --marigold: #F4A300;
+    --paper: #F4F7EF;
+    --sage: #E4EDDD;
+    --ink: #1B2B21;
+    --muted: #55655A;
+    --clay: #B8431F;
+    --display: "Bricolage Grotesque", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, sans-serif;
+    --body: "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.65;
+    padding-bottom: 88px;
+  }
+  @media (min-width: 880px) { body { padding-bottom: 0; } }
+  :focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
+  h2, h3, h4 { margin: 0; }
+
+  /* ---------- Top band ---------- */
+  .hero { background: var(--forest); color: var(--paper); padding: 28px 20px 84px; }
+  .hero-inner { max-width: 1040px; margin: 0 auto; position: relative; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2rem, 7vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .tagline { margin: 14px 0 0; max-width: 34ch; font-size: 1.1rem; color: #CFE0D2; }
+
+  /* ---------- Navigation: bottom tabs on phones, pills on desktop ---------- */
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: #fff;
+    border-top: 2px solid var(--sage);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tabs a {
+    display: grid; justify-items: center; align-content: center; gap: 2px;
+    min-height: 62px; padding: 6px 4px;
+    color: var(--muted); text-decoration: none;
+    font-size: 0.82rem; font-weight: 600; text-align: center;
+  }
+  .tabs a[aria-current="page"] { color: var(--forest); box-shadow: inset 0 4px 0 var(--marigold); }
+  .tabs svg { width: 24px; height: 24px; }
+  @media (min-width: 880px) {
+    .tabs {
+      position: absolute; top: 4px; right: 0; left: auto; bottom: auto;
+      display: flex; gap: 6px; background: transparent; border: 0; padding: 0;
+    }
+    .tabs a {
+      display: flex; align-items: center; gap: 8px;
+      min-height: 44px; padding: 0 16px; border-radius: 99px;
+      color: #CFE0D2; font-size: 0.95rem;
+    }
+    .tabs a[aria-current="page"] { background: rgba(255,255,255,0.16); color: #fff; box-shadow: none; }
+    .tabs svg { width: 20px; height: 20px; }
+    .tabs a:focus-visible { outline-color: var(--marigold); }
+  }
+
+  /* ---------- Pages ---------- */
+  .page {
+    display: none;
+    max-width: 1040px;
+    margin: -56px auto 48px;
+    padding: 0 16px;
+    gap: 20px;
+  }
+  .page.active { display: grid; }
+  @media (min-width: 880px) {
+    #page-check.active { grid-template-columns: 420px 1fr; align-items: start; }
+  }
+
+  .sheet {
+    background: #fff;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(18, 53, 36, 0.12);
+  }
+  .field-label { display: block; margin: 0 0 8px; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+
+  /* ---------- Language switch ---------- */
+  .langs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 5px; background: var(--sage); border-radius: 16px; margin-bottom: 16px; }
+  .langs button { font: inherit; font-weight: 600; font-size: 0.98rem; padding: 0 2px; min-height: 48px; border: 0; border-radius: 12px; background: transparent; color: var(--forest); cursor: pointer; }
+  .langs button[aria-checked="true"] { background: var(--forest); color: var(--paper); }
+  select, input[type="search"], input[type="text"] {
+    font: inherit; width: 100%; min-height: 48px; padding: 0 14px;
+    border: 2px solid var(--sage); border-radius: 14px; background: #fff; color: var(--ink);
+  }
+  #region { margin-bottom: 18px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Leaf frame (viewfinder) ---------- */
+  .frame {
+    position: relative; display: grid; place-items: center;
+    aspect-ratio: 4 / 3; border-radius: 20px; background: var(--sage);
+    overflow: hidden; cursor: pointer; text-align: center;
+  }
+  .frame:focus-within { outline: 3px solid var(--forest); outline-offset: 3px; }
+  .frame input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .frame.has-photo img { display: block; }
+  .frame.has-photo .prompt { display: none; }
+  .corner { position: absolute; width: 30px; height: 30px; border: 4px solid var(--forest); z-index: 2; }
+  .frame.has-photo .corner { border-color: #fff; }
+  .tl { top: 14px; left: 14px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
+  .tr { top: 14px; right: 14px; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; }
+  .bl { bottom: 14px; left: 14px; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
+  .br { bottom: 14px; right: 14px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
+  .prompt { padding: 0 40px; color: var(--forest); font-weight: 600; z-index: 1; }
+  .prompt svg { display: block; margin: 0 auto 8px; }
+  .scan { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--marigold); box-shadow: 0 0 16px 3px var(--marigold); display: none; z-index: 3; }
+  .frame.busy .scan { display: block; animation: sweep 1.5s ease-in-out infinite alternate; }
+  @keyframes sweep { to { top: calc(100% - 4px); } }
+  @media (prefers-reduced-motion: reduce) { .frame.busy .scan { animation: none; top: 50%; } }
+
+  .go {
+    font: inherit; font-weight: 800; font-size: 1.1rem;
+    width: 100%; min-height: 56px; margin-top: 16px;
+    border: 0; border-radius: 16px; background: var(--marigold); color: var(--forest); cursor: pointer;
+  }
+  .go:disabled { background: #E3E9DE; color: #7A877E; cursor: not-allowed; }
+
+  /* ---------- Result ---------- */
+  .empty {
+    display: none; border: 2px dashed #B9CBB6; border-radius: 24px;
+    padding: 40px 28px; color: var(--muted); min-height: 220px; align-content: center; text-align: center;
+  }
+  @media (min-width: 880px) { .empty { display: grid; } }
+  .result { display: none; background: var(--forest); color: var(--paper); border-radius: 24px; padding: 24px 22px 20px; }
+  .result:focus-visible, .result :focus-visible { outline-color: var(--marigold); }
+  .result .crop { margin: 0; color: #A9C7B1; font-weight: 600; }
+  .label-bold { margin: 10px 0 0; font-weight: 800; color: var(--marigold); font-size: 1rem; }
+  .result h2 {
+    margin: 0 0 18px;
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(1.8rem, 5.5vw, 2.5rem); line-height: 1.12; letter-spacing: -0.01em;
+  }
+  .meters { display: grid; gap: 14px; margin-bottom: 22px; }
+  .meter-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .meter-name { font-weight: 800; }
+  .track { height: 10px; border-radius: 99px; background: rgba(255,255,255,0.18); overflow: hidden; margin-top: 6px; }
+  .fill { height: 100%; background: var(--marigold); border-radius: 99px; width: 0; transition: width 0.7s ease-out; }
+  .chip { display: inline-block; padding: 2px 14px; border-radius: 99px; font-weight: 800; }
+  .sev-high { background: #F8DDD3; color: #7A2A12; }
+  .sev-med  { background: #FBE9BF; color: #5C3F00; }
+  .sev-low  { background: #D8EBD9; color: #1F5A33; }
+
+  .blk { padding: 14px 0 14px 16px; border-left: 4px solid var(--marigold); margin-bottom: 14px; }
+  .blk h3 { font-family: var(--body); font-weight: 800; font-size: 1.12rem; line-height: 1.3; margin-bottom: 4px; color: #fff; }
+  .blk p { margin: 0; max-width: 62ch; }
+  .blk.last-resort { border-left-color: #E7A58F; border-left-style: dashed; }
+  .safety { background: var(--marigold); color: var(--forest); border-radius: 16px; padding: 14px 18px; margin: 6px 0 20px; }
+  .safety h3 { font-weight: 800; font-size: 1.12rem; margin-bottom: 4px; }
+  .safety p { margin: 0; font-weight: 600; }
+
+  .dose { border-radius: 16px; padding: 14px 18px; margin: 0 0 14px; }
+  .dose h3 { font-family: var(--body); font-weight: 800; font-size: 1.12rem; margin-bottom: 4px; }
+  .dose p { margin: 0; font-weight: 600; max-width: 62ch; }
+  .dose.org { background: #D8EBD9; color: #14391F; }
+  .dose.chem { background: #FBE9BF; color: #4A3200; border: 2px dashed #B8860B; }
+  .dose-note { font-size: 0.92rem; margin: 0 0 18px; opacity: 0.9; }
+  .dz-body .blk.dose-lib { border-left-width: 6px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-line {
+    font: inherit; font-weight: 800; min-height: 48px; padding: 0 22px;
+    border: 2px solid var(--paper); border-radius: 14px; background: transparent; color: var(--paper); cursor: pointer;
+  }
+  .btn-line[aria-pressed="true"] { background: var(--paper); color: var(--forest); }
+  .foot { margin: 16px 0 0; font-size: 0.92rem; color: #A9C7B1; }
+  .foot strong { color: var(--paper); font-weight: 800; }
+
+  .result.notice { background: #fff; color: var(--ink); border: 2px solid var(--marigold); }
+  .result.notice p { margin: 0 0 14px; font-size: 1.08rem; }
+  .result.notice .btn-line { border-color: var(--forest); color: var(--forest); }
+  .result.notice .btn-line[aria-pressed="true"] { background: var(--forest); color: var(--paper); }
+  .result.notice :focus-visible { outline-color: var(--forest); }
+
+  /* ---------- History ---------- */
+  .page-title { font-family: var(--display); font-weight: 800; font-size: 1.4rem; margin-bottom: 12px; }
+  .hist { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .hist button {
+    font: inherit; text-align: left; width: 100%; cursor: pointer;
+    display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 14px;
+    padding: 10px; border: 2px solid var(--sage); border-radius: 18px; background: #fff; color: var(--ink);
+  }
+  .hist img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; background: var(--sage); }
+  .hist .name { font-weight: 800; line-height: 1.3; }
+  .hist .when { color: var(--muted); font-size: 0.9rem; }
+  .hist .pct { font-weight: 800; color: var(--leaf); }
+  .plain-note { color: var(--muted); margin: 0; }
+  .btn-solid {
+    font: inherit; font-weight: 800; min-height: 48px; padding: 0 20px; margin-top: 16px;
+    border: 2px solid var(--forest); border-radius: 14px; background: #fff; color: var(--forest); cursor: pointer;
+  }
+
+  /* ---------- Library ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+  .filters button {
+    font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px;
+    border: 2px solid var(--sage); border-radius: 99px; background: #fff; color: var(--forest); cursor: pointer;
+  }
+  .filters button[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: var(--paper); }
+  .lib { display: grid; gap: 10px; }
+  details.dz { border: 2px solid var(--sage); border-radius: 18px; background: #fff; overflow: hidden; }
+  details.dz summary {
+    list-style: none; cursor: pointer; padding: 14px 16px; min-height: 56px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    font-weight: 800; font-size: 1.05rem;
+  }
+  details.dz summary::-webkit-details-marker { display: none; }
+  details.dz summary::after { content: "+"; font-size: 1.5rem; font-weight: 600; color: var(--leaf); }
+  details.dz[open] summary::after { content: "–"; }
+  details.dz[open] summary { background: var(--sage); }
+  .dz-body { padding: 8px 16px 16px; }
+  .dz-body .blk { border-left-color: var(--leaf); padding: 8px 0 8px 14px; margin-bottom: 8px; }
+  .dz-body .blk h3 { color: var(--forest); font-size: 1rem; }
+  .dz-body .blk.last-resort { border-left-color: var(--clay); }
+  details.dz summary > span:first-child { flex: 1; min-width: 0; }
+  .crop-chip { font-weight: 600; font-size: 0.85rem; background: var(--sage); color: var(--forest); padding: 2px 12px; border-radius: 99px; white-space: nowrap; min-width: 84px; text-align: center; }
+
+  /* ---------- Help ---------- */
+  .help-grid { display: grid; gap: 20px; }
+  @media (min-width: 880px) { .help-grid { grid-template-columns: 1fr 1fr; } }
+  .help-grid h2 { font-family: var(--display); font-weight: 800; font-size: 1.3rem; margin-bottom: 10px; }
+  .help-grid ol, .help-grid ul { margin: 0; padding-left: 22px; }
+  .help-grid li { margin-bottom: 6px; }
+  .call {
+    display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; margin-top: 8px;
+    border-radius: 16px; background: var(--marigold); color: var(--forest);
+    font-weight: 800; text-decoration: none; font-size: 1.1rem;
+  }
+
+  /* ---------- Mode switch, typed name ---------- */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: var(--sage); border-radius: 16px; margin-bottom: 16px; }
+  .modes button { font: inherit; font-weight: 600; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--forest); cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 4px rgba(18, 53, 36, 0.25); }
+  .quick { display: grid; gap: 8px; }
+  .quick button {
+    font: inherit; font-weight: 600; text-align: left; min-height: 48px; padding: 8px 14px;
+    border: 2px solid var(--sage); border-radius: 14px; background: #fff; color: var(--forest); cursor: pointer;
+  }
+  .quick button:hover { border-color: var(--leaf); }
+  #type-input { margin-bottom: 4px; }
+  #picks { margin-top: 16px; }
+  .right { display: grid; gap: 20px; align-content: start; min-width: 0; }
+
+  /* ---------- Weather and spray advice ---------- */
+  .wx-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .wx-head .page-title { margin-bottom: 2px; }
+  .btn-solid.small { margin-top: 0; min-height: 44px; padding: 0 14px; font-size: 0.92rem; }
+  .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+  .day { text-align: center; background: var(--sage); border-radius: 14px; padding: 10px 2px; font-size: 0.85rem; line-height: 1.35; }
+  .day .dn { font-weight: 800; color: var(--forest); }
+  .day .ic { font-size: 1.6rem; line-height: 1.5; }
+  .day .tp { font-weight: 600; }
+  .day .rn { color: var(--muted); font-size: 0.8rem; }
+  .wx-note { margin-top: 12px; font-size: 0.9rem; }
+  .spray { border-radius: 16px; padding: 14px 18px; margin: 0 0 16px; border: 2px solid transparent; }
+  .spray h3 { font-family: var(--body); font-weight: 800; font-size: 1.12rem; margin-bottom: 4px; }
+  .spray p { margin: 0; font-weight: 600; max-width: 62ch; }
+  .spray.lvl-ok { background: #D8EBD9; color: #14391F; border-color: #2E7D4F; }
+  .spray.lvl-care { background: #FBE9BF; color: #4A3200; border-color: #B8860B; }
+  .spray.lvl-no { background: #F8DDD3; color: #7A2A12; border-color: #B8431F; }
+  .spray.lvl-wait { background: #E4EDDD; color: #1B2B21; border-color: #B9CBB6; }
+  .dose .orig { margin-top: 8px; font-size: 0.9rem; font-weight: 400; opacity: 0.9; }
+  .toast {
+    position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); z-index: 30;
+    max-width: min(92vw, 460px); background: var(--forest); color: #fff; padding: 12px 18px;
+    border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); display: none; font-weight: 600;
+  }
+  .toast.show { display: block; }
+  @media (min-width: 880px) { .toast { bottom: 24px; } }
+  .loc { background: var(--sage); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+  .loc .field-label { color: var(--forest); font-weight: 800; margin-bottom: 4px; }
+  .loc-row { display: flex; gap: 8px; margin: 10px 0 0; flex-wrap: wrap; }
+  .loc-row input { flex: 1 1 160px; width: auto; }
+  .loc .quick { margin-top: 10px; }
+  .loc-status { margin-top: 10px; font-weight: 700; color: var(--forest); }
+  .locked { opacity: 0.45; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true">
+        <path d="M6 26C6 13 14 6 27 5c0 13-7 21-19 21z" fill="#F4A300"/>
+        <path d="M6 26C12 18 17 14 22 11" stroke="#123524" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h1 data-t="title">Crop Doctor</h1>
+    </div>
+    <p class="tagline" id="tagline"></p>
+
+    <nav class="tabs" id="tabs">
+      <a href="#/check" data-page="check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span data-t="tab_check">Check</span>
+      </a>
+      <a href="#/history" data-page="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
+        <span data-t="tab_history">History</span>
+      </a>
+      <a href="#/library" data-page="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>
+        <span data-t="tab_library">Library</span>
+      </a>
+      <a href="#/help" data-page="help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="16.6" r="0.6" fill="currentColor"/></svg>
+        <span data-t="tab_help">Help</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ============ CHECK ============ -->
+  <div class="page" id="page-check">
+    <section class="sheet">
+      <span class="field-label" id="lang-label" data-t="language">Language</span>
+      <div class="langs" role="radiogroup" aria-labelledby="lang-label">
+        <button type="button" role="radio" data-lang="te" aria-checked="false">తెలుగు</button>
+        <button type="button" role="radio" data-lang="kn" aria-checked="false">ಕನ್ನಡ</button>
+        <button type="button" role="radio" data-lang="hi" aria-checked="false">हिन्दी</button>
+        <button type="button" role="radio" data-lang="en" aria-checked="true">English</button>
+      </div>
+
+      <label class="field-label" for="region" data-t="region">State</label>
+      <select id="region">
+        <option value="Karnataka">Karnataka</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+        <option value="Maharashtra">Maharashtra</option>
+        <option value="Andhra Pradesh">Andhra Pradesh</option>
+      </select>
+
+      <div class="loc" id="loc-box">
+        <span class="field-label" data-t="loc_title"></span>
+        <p class="plain-note" data-t="loc_hint"></p>
+        <div class="loc-row">
+          <button type="button" class="btn-solid small" id="loc-gps" data-t="loc_gps"></button>
+          <button type="button" class="btn-solid small" id="loc-city"></button>
+        </div>
+        <div class="loc-row">
+          <input type="text" id="loc-input" data-ph="loc_search_ph" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn-solid small" id="loc-find" data-t="loc_search_go"></button>
+        </div>
+        <div class="quick" id="loc-results" hidden></div>
+        <p class="loc-status" id="loc-status" aria-live="polite"></p>
+      </div>
+
+      <div class="modes" role="group">
+        <button type="button" data-mode="photo" aria-pressed="true" data-t="mode_photo">Photo</button>
+        <button type="button" data-mode="type" aria-pressed="false" data-t="mode_type">Type name</button>
+      </div>
+
+      <p class="plain-note" id="loc-locked" data-t="loc_locked" style="margin-bottom:10px"></p>
+      <div id="photo-panel" class="locked">
+        <label class="frame" id="frame">
+          <input type="file" id="photo" accept="image/*" disabled>
+          <img id="preview" alt="">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+          <span class="scan"></span>
+          <span class="prompt">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#123524" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span id="prompt-text" data-t="choose">Take or choose a photo</span>
+          </span>
+        </label>
+        <button class="go" id="go" type="button" disabled data-t="diagnose">Check my crop</button>
+      </div>
+
+      <div id="type-panel" hidden>
+        <label class="field-label" for="type-input" data-t="type_label"></label>
+        <input type="text" id="type-input" data-ph="type_ph" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="go" id="type-go" type="button" data-t="type_go"></button>
+        <div id="picks" hidden>
+          <p class="field-label" data-t="type_pick"></p>
+          <div class="quick" id="picks-list"></div>
+        </div>
+        <p class="field-label" style="margin-top:20px" data-t="type_or"></p>
+        <div class="quick" id="quick"></div>
+      </div>
+    </section>
+
+    <div class="right">
+      <section id="result" class="result" tabindex="-1" aria-live="polite"></section>
+      <div id="empty" class="empty" data-t="empty">Your diagnosis will appear here.</div>
+      <section class="sheet" id="wx"></section>
+    </div>
+  </div>
+
+  <!-- ============ HISTORY ============ -->
+  <div class="page" id="page-history">
+    <section class="sheet">
+      <h2 class="page-title" data-t="tab_history">History</h2>
+      <div id="hist-body"></div>
+    </section>
+  </div>
+
+  <!-- ============ LIBRARY ============ -->
+  <div class="page" id="page-library">
+    <section class="sheet">
+      <h2 class="page-title" data-t="tab_library">Library</h2>
+      <input type="search" id="lib-search" data-ph="search">
+      <div class="filters" id="lib-filters"></div>
+      <p class="plain-note" id="lib-note" style="margin-bottom:12px"></p>
+      <div class="lib" id="lib-list"></div>
+    </section>
+  </div>
+
+  <!-- ============ HELP ============ -->
+  <div class="page" id="page-help">
+    <div class="help-grid">
+      <section class="sheet">
+        <h2 data-t="h_how">How it works</h2>
+        <ol>
+          <li data-t="how1"></li>
+          <li data-t="how2"></li>
+          <li data-t="how3"></li>
+        </ol>
+      </section>
+      <section class="sheet">
+        <h2 data-t="h_tips">Photo tips</h2>
+        <ul>
+          <li data-t="tip1"></li>
+          <li data-t="tip2"></li>
+          <li data-t="tip3"></li>
+        </ul>
+      </section>
+      <section class="sheet">
+        <h2 data-t="h_expert">Need an expert?</h2>
+        <p style="margin:0 0 4px"><strong data-t="kcc"></strong></p>
+        <p style="margin:0" data-t="kcc_sub"></p>
+        <a class="call" href="tel:18001801551" data-t="call"></a>
+      </section>
+      <section class="sheet">
+        <h2 data-t="h_know">Good to know</h2>
+        <p style="margin:0 0 8px" data-t="know1"></p>
+        <p style="margin:0 0 8px" data-t="know2"></p>
+        <p style="margin:0 0 8px" data-t="know3"></p>
+        <p style="margin:0" data-t="disclaimer"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const T = {
+  en: {
+    title: "Crop Doctor",
+    tagline: "Photograph a sick leaf or type the disease. Get advice in your language.",
+    sub_history: "Your past checks on this device.",
+    sub_library: "Diseases this app can recognise.",
+    sub_help: "How to get a good result.",
+    tab_check: "Check", tab_history: "History", tab_library: "Library", tab_help: "Help",
+    language: "Language", region: "State",
+    mode_photo: "Photo", mode_type: "Type name",
+    choose: "Take or choose a photo", change: "Change photo",
+    diagnose: "Check my crop", working: "Looking at your leaf…",
+    empty: "Your diagnosis will appear here.",
+    type_label: "Type the disease or crop name", type_ph: "for example: blast, tomato blight",
+    type_go: "Find advice", type_working: "Finding advice…",
+    type_or: "Or tap a disease", type_pick: "More than one disease matches. Tap one:",
+    type_none: "No disease found for that word. Try another word, tap a disease below, or use a photo.",
+    typed_note: "You chose this disease by name, so there was no photo check.",
+    not_translated: "The translation was not ready, so some parts are in English.",
+    disease: "Disease", confidence: "Confidence", severity: "Severity", source: "Source",
+    symptoms: "Symptoms", organic: "What to do now",
+    chemical: "If it gets worse (last resort)", prevention: "Prevention",
+    practices: "Good farming practices", safety: "Safety precautions",
+    org_med: "Organic alternative and dosage", chem_med: "Recommended pesticide (fungicide) and dosage",
+    english_label: "English original",
+    dose_note: "Doses are for the spray mix in water, as given by the source. Read the product label and ask your Krishi Vigyan Kendra before spraying. Organic options come first. These are general crop recommendations, not specific to one state.",
+    listen: "Listen", stop: "Stop", share: "Share", copied: "Copied",
+    no_voice: "This device has no {l} voice. Try Chrome on an Android phone.",
+    disclaimer: "Guidance only. This does not replace an agricultural expert.",
+    problem: "Something went wrong. Check your internet and try again.",
+    sev: { high: "High", med: "Medium", low: "Low" },
+    hist_empty: "No checks yet. Your results will be kept here.",
+    hist_clear: "Clear history",
+    search: "Search diseases", all: "All",
+    lib_wait: "Some details are still being translated. Open this page again in a minute.",
+    lib_fail: "Could not load the list.",
+    regions_label: "Found in",
+    wx_title: "Weather forecast", wx_loading: "Loading the forecast…",
+    wx_fail: "Could not load the weather. Check your internet.",
+    wx_loc: "Use my location", wx_here: "Your location",
+    wx_loc_fail: "Could not get your location. Showing {c}.",
+    wx_rain: "Rain", tile_today: "Today", d_today: "today", d_tomorrow: "tomorrow",
+    wx_place: "Weather for {place}.",
+    wx_day: "{day}: {cond}. High {hi}, low {lo} degrees. Rain chance {p} percent.",
+    wx_note: "Forecast from Open-Meteo. The spray advice is a simple guide: ask your Krishi Vigyan Kendra.",
+    wx_choose: "Choose your location above to see the weather and spray advice.",
+    loc_gps_fail: "Could not get your GPS location. Please tap your city or search your village.",
+    loc_title: "Step 1: Where is your field?",
+    loc_hint: "Choose your location first, so the weather and spray advice are accurate.",
+    loc_gps: "Use my GPS location",
+    loc_use_city: "Use {c}",
+    loc_search_ph: "Type your village or town",
+    loc_search_go: "Search",
+    loc_none: "No place found. Try another spelling.",
+    loc_searching: "Searching…",
+    loc_set: "Location set: {p}",
+    loc_locked: "Choose your location above to add a photo.",
+    cond: { clear: "Clear", cloudy: "Cloudy", fog: "Fog", drizzle: "Drizzle", rain: "Rain", storm: "Thunderstorm" },
+    spray_title: "Before you spray",
+    spray_ok: "Good time to spray. Spray early morning or late evening, when the wind is calm.",
+    spray_care: "Some chance of rain ({p}%). Spray only if the sky is clear, and check the weather again before you start.",
+    spray_no_rain: "Do not spray now. Rain is likely {d} ({p}%) and it would wash the medicine off.",
+    spray_no_wind: "Do not spray now. It is too windy ({w} km/h) and the spray will drift away.",
+    spray_best: "Best dry day to spray: {day}.",
+    spray_none: "No dry day in the next 5 days. Check again tomorrow.",
+    spray_wait: "The weather has not loaded. Check the sky and do not spray before rain.",
+    h_how: "How it works", h_tips: "Photo tips", h_expert: "Need an expert?", h_know: "Good to know",
+    how1: "Take a clear photo of one leaf, or type the disease name.",
+    how2: "Choose your language, state and location, then press “Check my crop”.",
+    how3: "Read the advice, check the weather, or press “Listen”.",
+    tip1: "Keep one leaf in the frame.",
+    tip2: "Use daylight and avoid shadows.",
+    tip3: "Keep the leaf sharp and do not use a filter.",
+    kcc: "Kisan Call Centre", kcc_sub: "Free helpline for farmers, every day from 6 AM to 10 PM.",
+    call: "Call 1800-180-1551",
+    know1: "Advice comes from a knowledge base with sources. If the app is not sure, it asks for a clearer photo.",
+    know2: "Doses come from TNAU and ICAR pages. Weather comes from Open-Meteo. Always read the product label and ask your Krishi Vigyan Kendra.",
+    know3: "The photo is checked by Gemini, Google's vision AI, against our verified knowledge base of 8 diseases. Doses come only from the knowledge base, not from the AI."
+  },
+  te: {
+    title: "పంట డాక్టర్",
+    tagline: "జబ్బు పట్టిన ఆకు ఫోటో తీయండి లేదా తెగులు పేరు టైప్ చేయండి. మీ భాషలో సలహా పొందండి.",
+    sub_history: "ఈ పరికరంలో మీ గత పరీక్షలు.",
+    sub_library: "ఈ యాప్ గుర్తించగల తెగుళ్లు.",
+    sub_help: "మంచి ఫలితం పొందే విధానం.",
+    tab_check: "పరీక్ష", tab_history: "చరిత్ర", tab_library: "తెగుళ్ల జాబితా", tab_help: "సహాయం",
+    language: "భాష", region: "రాష్ట్రం",
+    mode_photo: "ఫోటో", mode_type: "పేరు టైప్ చేయండి",
+    choose: "ఫోటో తీయండి లేదా ఎంచుకోండి", change: "ఫోటో మార్చండి",
+    diagnose: "నా పంటను పరీక్షించండి", working: "మీ ఆకును పరిశీలిస్తున్నాం…",
+    empty: "మీ పరీక్ష ఫలితం ఇక్కడ కనిపిస్తుంది.",
+    type_label: "తెగులు లేదా పంట పేరు టైప్ చేయండి", type_ph: "ఉదా: అగ్గి తెగులు, టొమాటో",
+    type_go: "సలహా వెతకండి", type_working: "సలహా వెతుకుతున్నాం…",
+    type_or: "లేదా ఒక తెగులును ఎంచుకోండి", type_pick: "ఒకటి కంటే ఎక్కువ తెగుళ్లు సరిపోతున్నాయి. ఒకదాన్ని ఎంచుకోండి:",
+    type_none: "ఆ పదానికి తెగులు దొరకలేదు. మరో పదం టైప్ చేయండి, క్రింద ఒక తెగులును ఎంచుకోండి లేదా ఫోటో వాడండి.",
+    typed_note: "మీరు పేరుతో తెగులును ఎంచుకున్నారు, కాబట్టి ఫోటో పరిశీలన లేదు.",
+    not_translated: "అనువాదం సిద్ధంగా లేదు, కాబట్టి కొన్ని భాగాలు ఇంగ్లీషులో ఉన్నాయి.",
+    disease: "తెగులు", confidence: "నమ్మకం", severity: "తీవ్రత", source: "మూలం",
+    symptoms: "లక్షణాలు", organic: "ఇప్పుడు ఏమి చేయాలి",
+    chemical: "ఎక్కువైతే (చివరి ఎంపిక)", prevention: "నివారణ",
+    practices: "మంచి వ్యవసాయ పద్ధతులు", safety: "జాగ్రత్తలు",
+    org_med: "సేంద్రియ ప్రత్యామ్నాయం మరియు మోతాదు", chem_med: "సిఫార్సు చేసిన మందు (శిలీంధ్రనాశకం) మరియు మోతాదు",
+    english_label: "ఇంగ్లీష్ మూలం",
+    dose_note: "మోతాదులు పిచికారీ నీటికి సంబంధించినవి (మూలంలో ఇచ్చినట్లు). పిచికారీ చేసే ముందు లేబుల్ చదవండి, కృషి విజ్ఞాన కేంద్రం సలహా తీసుకోండి. ముందుగా సేంద్రియ ఎంపికలు వాడండి. ఇవి పంటకు సంబంధించిన సాధారణ సిఫార్సులు, ఒక రాష్ట్రానికి మాత్రమే కాదు.",
+    listen: "వినండి", stop: "ఆపండి", share: "షేర్ చేయండి", copied: "కాపీ అయింది",
+    no_voice: "ఈ పరికరంలో {l} వాయిస్ లేదు. Android ఫోన్‌లో Chrome ప్రయత్నించండి.",
+    disclaimer: "ఇది మార్గదర్శనం మాత్రమే. వ్యవసాయ నిపుణులకు ప్రత్యామ్నాయం కాదు.",
+    problem: "ఏదో తప్పు జరిగింది. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.",
+    sev: { high: "ఎక్కువ", med: "మధ్యస్థం", low: "తక్కువ" },
+    hist_empty: "ఇంకా పరీక్షలు లేవు. మీ ఫలితాలు ఇక్కడ ఉంటాయి.",
+    hist_clear: "చరిత్ర తొలగించండి",
+    search: "తెగులు వెతకండి", all: "అన్నీ",
+    lib_wait: "కొన్ని వివరాల అనువాదం ఇంకా జరుగుతోంది. ఒక నిమిషం తర్వాత ఈ పేజీని మళ్లీ తెరవండి.",
+    lib_fail: "జాబితా లోడ్ కాలేదు.",
+    regions_label: "కనిపించే రాష్ట్రాలు",
+    wx_title: "వాతావరణ సూచన", wx_loading: "సూచన లోడ్ అవుతోంది…",
+    wx_fail: "వాతావరణం లోడ్ కాలేదు. ఇంటర్నెట్ చూడండి.",
+    wx_loc: "నా లొకేషన్ వాడండి", wx_here: "మీ లొకేషన్",
+    wx_loc_fail: "మీ లొకేషన్ దొరకలేదు. {c} చూపిస్తున్నాం.",
+    wx_rain: "వర్షం", tile_today: "ఈ రోజు", d_today: "ఈ రోజు", d_tomorrow: "రేపు",
+    wx_place: "{place} వాతావరణం.",
+    wx_day: "{day}: {cond}. గరిష్ఠం {hi}, కనిష్ఠం {lo} డిగ్రీలు. వర్షం అవకాశం {p} శాతం.",
+    wx_note: "సూచన Open-Meteo నుండి. పిచికారీ సలహా ఒక సాధారణ మార్గదర్శి మాత్రమే: మీ కృషి విజ్ఞాన కేంద్రాన్ని అడగండి.",
+    wx_choose: "వాతావరణం, పిచికారీ సలహా చూడటానికి పైన మీ లొకేషన్ ఎంచుకోండి.",
+    loc_gps_fail: "మీ GPS లొకేషన్ దొరకలేదు. దయచేసి మీ నగరాన్ని ఎంచుకోండి లేదా మీ గ్రామం కోసం వెతకండి.",
+    loc_title: "దశ 1: మీ పొలం ఎక్కడ ఉంది?",
+    loc_hint: "వాతావరణం, పిచికారీ సలహా సరిగ్గా ఉండటానికి ముందుగా మీ లొకేషన్ ఎంచుకోండి.",
+    loc_gps: "నా GPS లొకేషన్ వాడండి",
+    loc_use_city: "{c} వాడండి",
+    loc_search_ph: "మీ గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి",
+    loc_search_go: "వెతకండి",
+    loc_none: "ప్రదేశం దొరకలేదు. వేరే స్పెల్లింగ్ ప్రయత్నించండి.",
+    loc_searching: "వెతుకుతోంది…",
+    loc_set: "లొకేషన్ ఎంచుకున్నారు: {p}",
+    loc_locked: "ఫోటో జోడించడానికి పైన మీ లొకేషన్ ఎంచుకోండి.",
+    cond: { clear: "నిర్మలం", cloudy: "మేఘావృతం", fog: "పొగమంచు", drizzle: "తుంపర", rain: "వర్షం", storm: "ఉరుములతో వర్షం" },
+    spray_title: "పిచికారీ చేసే ముందు",
+    spray_ok: "పిచికారీకి మంచి సమయం. గాలి తక్కువగా ఉండే ఉదయం త్వరగా లేదా సాయంత్రం ఆలస్యంగా పిచికారీ చేయండి.",
+    spray_care: "వర్షం పడే అవకాశం ఉంది ({p}%). ఆకాశం నిర్మలంగా ఉంటేనే పిచికారీ చేయండి, మొదలుపెట్టే ముందు వాతావరణం మళ్లీ చూడండి.",
+    spray_no_rain: "ఇప్పుడు పిచికారీ చేయవద్దు. {d} వర్షం పడే అవకాశం ఉంది ({p}%); వర్షం మందును కడిగేస్తుంది.",
+    spray_no_wind: "ఇప్పుడు పిచికారీ చేయవద్దు. గాలి చాలా ఎక్కువగా ఉంది ({w} కి.మీ/గం); మందు ఎగిరిపోతుంది.",
+    spray_best: "పిచికారీకి మంచి పొడి రోజు: {day}.",
+    spray_none: "రాబోయే 5 రోజుల్లో పొడి రోజు లేదు. రేపు మళ్లీ చూడండి.",
+    spray_wait: "వాతావరణం లోడ్ కాలేదు. ఆకాశం చూడండి; వర్షానికి ముందు పిచికారీ చేయవద్దు.",
+    h_how: "ఇది ఎలా పనిచేస్తుంది", h_tips: "ఫోటో చిట్కాలు", h_expert: "నిపుణుల సలహా కావాలా?", h_know: "తెలుసుకోండి",
+    how1: "ఒక ఆకు స్పష్టమైన ఫోటో తీయండి, లేదా తెగులు పేరు టైప్ చేయండి.",
+    how2: "మీ భాష, రాష్ట్రం మరియు లొకేషన్ ఎంచుకుని “నా పంటను పరీక్షించండి” నొక్కండి.",
+    how3: "సలహా చదవండి, వాతావరణం చూడండి, లేదా “వినండి” నొక్కండి.",
+    tip1: "ఫ్రేమ్‌లో ఒకే ఆకు ఉండేలా చూడండి.",
+    tip2: "పగటి వెలుగులో, నీడ లేకుండా తీయండి.",
+    tip3: "ఆకు స్పష్టంగా ఉండాలి; ఫిల్టర్ వాడకండి.",
+    kcc: "కిసాన్ కాల్ సెంటర్", kcc_sub: "రైతులకు ఉచిత హెల్ప్‌లైన్, ప్రతిరోజూ ఉదయం 6 నుండి రాత్రి 10 వరకు.",
+    call: "కాల్ చేయండి 1800-180-1551",
+    know1: "సలహా మూలాలతో కూడిన విజ్ఞాన భాండాగారం నుండి వస్తుంది. నమ్మకం తక్కువగా ఉంటే యాప్ మరింత స్పష్టమైన ఫోటో అడుగుతుంది.",
+    know2: "మోతాదులు TNAU మరియు ICAR పేజీల నుండి తీసుకున్నవి. వాతావరణం Open-Meteo నుండి వస్తుంది. ఎల్లప్పుడూ లేబుల్ చదవండి, కృషి విజ్ఞాన కేంద్రాన్ని అడగండి.",
+    know3: "ఫోటోను Google యొక్క విజన్ AI అయిన Gemini, మా ధృవీకరించిన 8 తెగుళ్ల విజ్ఞాన భాండాగారంతో పోల్చి చూస్తుంది. మోతాదులు విజ్ఞాన భాండాగారం నుండి మాత్రమే వస్తాయి, AI నుండి కాదు."
+  },
+  kn: {
+    title: "ಬೆಳೆ ವೈದ್ಯ",
+    tagline: "ರೋಗ ಬಂದ ಎಲೆಯ ಫೋಟೋ ತೆಗೆಯಿರಿ ಅಥವಾ ರೋಗದ ಹೆಸರು ಬರೆಯಿರಿ. ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಸಲಹೆ ಪಡೆಯಿರಿ.",
+    sub_history: "ಈ ಸಾಧನದಲ್ಲಿ ನಿಮ್ಮ ಹಿಂದಿನ ಪರೀಕ್ಷೆಗಳು.",
+    sub_library: "ಈ ಆ್ಯಪ್ ಗುರುತಿಸಬಲ್ಲ ರೋಗಗಳು.",
+    sub_help: "ಉತ್ತಮ ಫಲಿತಾಂಶ ಪಡೆಯುವ ವಿಧಾನ.",
+    tab_check: "ಪರೀಕ್ಷೆ", tab_history: "ಇತಿಹಾಸ", tab_library: "ರೋಗ ಮಾಹಿತಿ", tab_help: "ಸಹಾಯ",
+    language: "ಭಾಷೆ", region: "ರಾಜ್ಯ",
+    mode_photo: "ಫೋಟೋ", mode_type: "ಹೆಸರು ಬರೆಯಿರಿ",
+    choose: "ಫೋಟೋ ತೆಗೆಯಿರಿ ಅಥವಾ ಆಯ್ಕೆಮಾಡಿ", change: "ಫೋಟೋ ಬದಲಿಸಿ",
+    diagnose: "ನನ್ನ ಬೆಳೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ", working: "ನಿಮ್ಮ ಎಲೆಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
+    empty: "ನಿಮ್ಮ ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+    type_label: "ರೋಗ ಅಥವಾ ಬೆಳೆಯ ಹೆಸರು ಬರೆಯಿರಿ", type_ph: "ಉದಾ: ಬೆಂಕಿ ರೋಗ, ಟೊಮೆಟೊ",
+    type_go: "ಸಲಹೆ ಹುಡುಕಿ", type_working: "ಸಲಹೆ ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+    type_or: "ಅಥವಾ ರೋಗವನ್ನು ಆರಿಸಿ", type_pick: "ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ರೋಗಗಳು ಹೊಂದುತ್ತವೆ. ಒಂದನ್ನು ಆರಿಸಿ:",
+    type_none: "ಆ ಪದಕ್ಕೆ ರೋಗ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಪದ ಬರೆಯಿರಿ, ಕೆಳಗಿನ ರೋಗವನ್ನು ಆರಿಸಿ ಅಥವಾ ಫೋಟೋ ಬಳಸಿ.",
+    typed_note: "ನೀವು ಹೆಸರಿನಿಂದ ರೋಗ ಆರಿಸಿದ್ದೀರಿ, ಆದ್ದರಿಂದ ಫೋಟೋ ಪರಿಶೀಲನೆ ಇಲ್ಲ.",
+    not_translated: "ಅನುವಾದ ಸಿದ್ಧವಾಗಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೆಲವು ಭಾಗಗಳು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿವೆ.",
+    disease: "ರೋಗ", confidence: "ವಿಶ್ವಾಸ", severity: "ತೀವ್ರತೆ", source: "ಮೂಲ",
+    symptoms: "ಲಕ್ಷಣಗಳು", organic: "ಈಗ ಏನು ಮಾಡಬೇಕು",
+    chemical: "ಹೆಚ್ಚಾದರೆ (ಕೊನೆಯ ಆಯ್ಕೆ)", prevention: "ತಡೆಗಟ್ಟುವಿಕೆ",
+    practices: "ಉತ್ತಮ ಕೃಷಿ ಪದ್ಧತಿಗಳು", safety: "ಸುರಕ್ಷತಾ ಮುನ್ನೆಚ್ಚರಿಕೆಗಳು",
+    org_med: "ಸಾವಯವ ಪರ್ಯಾಯ ಮತ್ತು ಪ್ರಮಾಣ", chem_med: "ಶಿಫಾರಸು ಮಾಡಿದ ಕೀಟನಾಶಕ (ಶಿಲೀಂಧ್ರನಾಶಕ) ಮತ್ತು ಪ್ರಮಾಣ",
+    english_label: "ಇಂಗ್ಲಿಷ್ ಮೂಲ",
+    dose_note: "ಪ್ರಮಾಣವು ಸ್ಪ್ರೇ ಮಿಶ್ರಣದ ನೀರಿಗೆ ಸಂಬಂಧಿಸಿದ್ದು (ಮೂಲದಲ್ಲಿ ನೀಡಿದಂತೆ). ಸಿಂಪಡಿಸುವ ಮೊದಲು ಉತ್ಪನ್ನದ ಲೇಬಲ್ ಓದಿ ಮತ್ತು ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರದ ಸಲಹೆ ಪಡೆಯಿರಿ. ಮೊದಲು ಸಾವಯವ ಆಯ್ಕೆ ಬಳಸಿ. ಇವು ಬೆಳೆಗೆ ಸಂಬಂಧಿಸಿದ ಸಾಮಾನ್ಯ ಶಿಫಾರಸುಗಳು, ಒಂದು ರಾಜ್ಯಕ್ಕೆ ಮಾತ್ರ ಅಲ್ಲ.",
+    listen: "ಕೇಳಿ", stop: "ನಿಲ್ಲಿಸಿ", share: "ಹಂಚಿಕೊಳ್ಳಿ", copied: "ನಕಲಿಸಲಾಗಿದೆ",
+    no_voice: "ಈ ಸಾಧನದಲ್ಲಿ {l} ಧ್ವನಿ ಇಲ್ಲ. ಆಂಡ್ರಾಯ್ಡ್ ಫೋನ್‌ನಲ್ಲಿ Chrome ಪ್ರಯತ್ನಿಸಿ.",
+    disclaimer: "ಇದು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ. ಕೃಷಿ ತಜ್ಞರ ಬದಲಿಯಲ್ಲ.",
+    problem: "ಏನೋ ತಪ್ಪಾಗಿದೆ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    sev: { high: "ಹೆಚ್ಚು", med: "ಮಧ್ಯಮ", low: "ಕಡಿಮೆ" },
+    hist_empty: "ಇನ್ನೂ ಯಾವುದೇ ಪರೀಕ್ಷೆ ಇಲ್ಲ. ನಿಮ್ಮ ಫಲಿತಾಂಶಗಳು ಇಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.",
+    hist_clear: "ಇತಿಹಾಸ ಅಳಿಸಿ",
+    search: "ರೋಗ ಹುಡುಕಿ", all: "ಎಲ್ಲವೂ",
+    lib_wait: "ಕೆಲವು ವಿವರಗಳ ಅನುವಾದ ನಡೆಯುತ್ತಿದೆ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಈ ಪುಟವನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ.",
+    lib_fail: "ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ.",
+    regions_label: "ಕಂಡುಬರುವ ರಾಜ್ಯಗಳು",
+    wx_title: "ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ", wx_loading: "ಮುನ್ಸೂಚನೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+    wx_fail: "ಹವಾಮಾನ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.",
+    wx_loc: "ನನ್ನ ಸ್ಥಳ ಬಳಸಿ", wx_here: "ನಿಮ್ಮ ಸ್ಥಳ",
+    wx_loc_fail: "ನಿಮ್ಮ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. {c} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    wx_rain: "ಮಳೆ", tile_today: "ಇಂದು", d_today: "ಇಂದು", d_tomorrow: "ನಾಳೆ",
+    wx_place: "{place} ಹವಾಮಾನ.",
+    wx_day: "{day}: {cond}. ಗರಿಷ್ಠ {hi}, ಕನಿಷ್ಠ {lo} ಡಿಗ್ರಿ. ಮಳೆಯ ಸಾಧ್ಯತೆ ಶೇಕಡಾ {p}.",
+    wx_note: "ಮುನ್ಸೂಚನೆ Open-Meteo ನಿಂದ. ಸಿಂಪಡಣೆ ಸಲಹೆ ಸರಳ ಮಾರ್ಗದರ್ಶಿ ಮಾತ್ರ: ನಿಮ್ಮ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರವನ್ನು ಕೇಳಿ.",
+    wx_choose: "ಹವಾಮಾನ ಮತ್ತು ಸಿಂಪಡಣೆ ಸಲಹೆ ನೋಡಲು ಮೇಲೆ ನಿಮ್ಮ ಸ್ಥಳ ಆಯ್ಕೆ ಮಾಡಿ.",
+    loc_gps_fail: "ನಿಮ್ಮ GPS ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ನಗರ ಆಯ್ಕೆ ಮಾಡಿ ಅಥವಾ ನಿಮ್ಮ ಹಳ್ಳಿಯನ್ನು ಹುಡುಕಿ.",
+    loc_title: "ಹಂತ 1: ನಿಮ್ಮ ಹೊಲ ಎಲ್ಲಿದೆ?",
+    loc_hint: "ಹವಾಮಾನ ಮತ್ತು ಸಿಂಪಡಣೆ ಸಲಹೆ ಸರಿಯಾಗಿರಲು ಮೊದಲು ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.",
+    loc_gps: "ನನ್ನ GPS ಸ್ಥಳ ಬಳಸಿ",
+    loc_use_city: "{c} ಬಳಸಿ",
+    loc_search_ph: "ನಿಮ್ಮ ಹಳ್ಳಿ ಅಥವಾ ಪಟ್ಟಣದ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ",
+    loc_search_go: "ಹುಡುಕಿ",
+    loc_none: "ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ.",
+    loc_searching: "ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+    loc_set: "ಸ್ಥಳ ಆಯ್ಕೆಯಾಗಿದೆ: {p}",
+    loc_locked: "ಫೋಟೋ ಸೇರಿಸಲು ಮೇಲೆ ನಿಮ್ಮ ಸ್ಥಳ ಆಯ್ಕೆ ಮಾಡಿ.",
+    cond: { clear: "ಸ್ವಚ್ಛ ಆಕಾಶ", cloudy: "ಮೋಡ", fog: "ಮಂಜು", drizzle: "ತುಂತುರು ಮಳೆ", rain: "ಮಳೆ", storm: "ಗುಡುಗು ಸಹಿತ ಮಳೆ" },
+    spray_title: "ಸಿಂಪಡಿಸುವ ಮೊದಲು",
+    spray_ok: "ಸಿಂಪಡಿಸಲು ಉತ್ತಮ ಸಮಯ. ಗಾಳಿ ಶಾಂತವಾಗಿರುವ ಬೆಳಿಗ್ಗೆ ಬೇಗ ಅಥವಾ ಸಂಜೆ ತಡವಾಗಿ ಸಿಂಪಡಿಸಿ.",
+    spray_care: "ಮಳೆಯ ಸಾಧ್ಯತೆ ಇದೆ ({p}%). ಆಕಾಶ ಸ್ವಚ್ಛವಾಗಿದ್ದರೆ ಮಾತ್ರ ಸಿಂಪಡಿಸಿ, ಶುರುಮಾಡುವ ಮೊದಲು ಮತ್ತೆ ಹವಾಮಾನ ನೋಡಿ.",
+    spray_no_rain: "ಈಗ ಸಿಂಪಡಿಸಬೇಡಿ. {d} ಮಳೆ ಬರುವ ಸಾಧ್ಯತೆ ಇದೆ ({p}%); ಮಳೆ ಔಷಧಿಯನ್ನು ತೊಳೆದುಹಾಕುತ್ತದೆ.",
+    spray_no_wind: "ಈಗ ಸಿಂಪಡಿಸಬೇಡಿ. ಗಾಳಿ ಜೋರಾಗಿದೆ ({w} ಕಿಮೀ/ಗಂ); ಔಷಧಿ ಹಾರಿಹೋಗುತ್ತದೆ.",
+    spray_best: "ಸಿಂಪಡಿಸಲು ಒಳ್ಳೆಯ ಒಣ ದಿನ: {day}.",
+    spray_none: "ಮುಂದಿನ 5 ದಿನಗಳಲ್ಲಿ ಒಣ ದಿನ ಇಲ್ಲ. ನಾಳೆ ಮತ್ತೆ ನೋಡಿ.",
+    spray_wait: "ಹವಾಮಾನ ಲೋಡ್ ಆಗಿಲ್ಲ. ಆಕಾಶ ನೋಡಿ; ಮಳೆಗೆ ಮೊದಲು ಸಿಂಪಡಿಸಬೇಡಿ.",
+    h_how: "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ", h_tips: "ಫೋಟೋ ಸಲಹೆಗಳು", h_expert: "ತಜ್ಞರ ಸಲಹೆ ಬೇಕೇ?", h_know: "ತಿಳಿದುಕೊಳ್ಳಿ",
+    how1: "ಒಂದು ಎಲೆಯ ಸ್ಪಷ್ಟ ಫೋಟೋ ತೆಗೆಯಿರಿ, ಅಥವಾ ರೋಗದ ಹೆಸರು ಬರೆಯಿರಿ.",
+    how2: "ನಿಮ್ಮ ಭಾಷೆ, ರಾಜ್ಯ ಮತ್ತು ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ, ನಂತರ “ನನ್ನ ಬೆಳೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ” ಒತ್ತಿ.",
+    how3: "ಸಲಹೆಯನ್ನು ಓದಿ, ಹವಾಮಾನ ನೋಡಿ, ಅಥವಾ “ಕೇಳಿ” ಒತ್ತಿ.",
+    tip1: "ಫ್ರೇಮ್‌ನಲ್ಲಿ ಒಂದೇ ಎಲೆ ಬರುವಂತೆ ಮಾಡಿ.",
+    tip2: "ಹಗಲು ಬೆಳಕಿನಲ್ಲಿ, ನೆರಳು ಇಲ್ಲದೆ ತೆಗೆಯಿರಿ.",
+    tip3: "ಎಲೆ ಸ್ಪಷ್ಟವಾಗಿರಲಿ; ಫಿಲ್ಟರ್ ಬಳಸಬೇಡಿ.",
+    kcc: "ಕಿಸಾನ್ ಕಾಲ್ ಸೆಂಟರ್", kcc_sub: "ರೈತರಿಗೆ ಉಚಿತ ಸಹಾಯವಾಣಿ, ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 6 ರಿಂದ ರಾತ್ರಿ 10 ರವರೆಗೆ.",
+    call: "ಕರೆ ಮಾಡಿ 1800-180-1551",
+    know1: "ಸಲಹೆ ಮೂಲ ಸಹಿತ ಜ್ಞಾನ ಭಂಡಾರದಿಂದ ಬರುತ್ತದೆ. ಖಚಿತವಿಲ್ಲದಿದ್ದರೆ, ಇನ್ನೂ ಸ್ಪಷ್ಟವಾದ ಫೋಟೋ ಕೇಳುತ್ತದೆ.",
+    know2: "ಪ್ರಮಾಣಗಳು TNAU ಮತ್ತು ICAR ಪುಟಗಳಿಂದ ಬಂದಿವೆ. ಹವಾಮಾನ Open-Meteo ನಿಂದ ಬರುತ್ತದೆ. ಯಾವಾಗಲೂ ಉತ್ಪನ್ನದ ಲೇಬಲ್ ಓದಿ ಮತ್ತು ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರವನ್ನು ಕೇಳಿ.",
+    know3: "ಫೋಟೋವನ್ನು Google ನ ವಿಷನ್ AI ಆದ Gemini, ನಮ್ಮ ಪರಿಶೀಲಿತ 8 ರೋಗಗಳ ಜ್ಞಾನ ಭಂಡಾರದೊಂದಿಗೆ ಹೋಲಿಸುತ್ತದೆ. ಪ್ರಮಾಣಗಳು ಜ್ಞಾನ ಭಂಡಾರದಿಂದ ಮಾತ್ರ ಬರುತ್ತವೆ, AI ಯಿಂದ ಅಲ್ಲ."
+  },
+  hi: {
+    title: "फसल डॉक्टर",
+    tagline: "बीमार पत्ती की फोटो लें या रोग का नाम लिखें। अपनी भाषा में सलाह पाएँ।",
+    sub_history: "इस डिवाइस पर आपकी पिछली जाँचें।",
+    sub_library: "यह ऐप जिन रोगों को पहचान सकता है।",
+    sub_help: "अच्छा नतीजा पाने के तरीके।",
+    tab_check: "जाँच", tab_history: "इतिहास", tab_library: "रोग सूची", tab_help: "मदद",
+    language: "भाषा", region: "राज्य",
+    mode_photo: "फोटो", mode_type: "नाम लिखें",
+    choose: "फोटो लें या चुनें", change: "फोटो बदलें",
+    diagnose: "मेरी फसल जाँचें", working: "आपकी पत्ती देखी जा रही है…",
+    empty: "आपकी जाँच का नतीजा यहाँ दिखेगा।",
+    type_label: "रोग या फसल का नाम लिखें", type_ph: "जैसे: झोंका, टमाटर झुलसा",
+    type_go: "सलाह खोजें", type_working: "सलाह खोजी जा रही है…",
+    type_or: "या कोई रोग चुनें", type_pick: "एक से ज़्यादा रोग मिलते हैं। एक चुनें:",
+    type_none: "इस शब्द से कोई रोग नहीं मिला। दूसरा शब्द लिखें, नीचे से रोग चुनें या फोटो इस्तेमाल करें।",
+    typed_note: "आपने रोग का नाम चुना है, इसलिए फोटो से जाँच नहीं हुई।",
+    not_translated: "अनुवाद तैयार नहीं था, इसलिए कुछ हिस्से अंग्रेज़ी में हैं।",
+    disease: "रोग", confidence: "भरोसा", severity: "गंभीरता", source: "स्रोत",
+    symptoms: "लक्षण", organic: "अभी क्या करें",
+    chemical: "बढ़ने पर (आखिरी उपाय)", prevention: "रोकथाम",
+    practices: "अच्छी खेती के तरीके", safety: "सुरक्षा सावधानियाँ",
+    org_med: "जैविक विकल्प और मात्रा", chem_med: "सुझाई गई दवा (फफूंदनाशक) और मात्रा",
+    english_label: "अंग्रेज़ी मूल",
+    dose_note: "मात्रा स्प्रे के पानी के हिसाब से है (स्रोत के अनुसार)। छिड़काव से पहले उत्पाद का लेबल पढ़ें और कृषि विज्ञान केंद्र से सलाह लें। पहले जैविक विकल्प अपनाएँ। ये फसल के लिए सामान्य सिफारिशें हैं, किसी एक राज्य के लिए खास नहीं।",
+    listen: "सुनें", stop: "रोकें", share: "शेयर करें", copied: "कॉपी हुआ",
+    no_voice: "इस डिवाइस में {l} आवाज़ नहीं है। Android फोन पर Chrome आज़माएँ।",
+    disclaimer: "यह सिर्फ़ मार्गदर्शन है, कृषि विशेषज्ञ का विकल्प नहीं।",
+    problem: "कुछ गड़बड़ हो गई। इंटरनेट जाँचें और फिर कोशिश करें।",
+    sev: { high: "अधिक", med: "मध्यम", low: "कम" },
+    hist_empty: "अभी कोई जाँच नहीं। आपके नतीजे यहाँ सेव होंगे।",
+    hist_clear: "इतिहास मिटाएँ",
+    search: "रोग खोजें", all: "सभी",
+    lib_wait: "कुछ जानकारी का अनुवाद अभी चल रहा है। एक मिनट बाद यह पेज फिर खोलें।",
+    lib_fail: "सूची लोड नहीं हो सकी।",
+    regions_label: "पाए जाने वाले राज्य",
+    wx_title: "मौसम का पूर्वानुमान", wx_loading: "पूर्वानुमान लोड हो रहा है…",
+    wx_fail: "मौसम लोड नहीं हो सका। इंटरनेट जाँचें।",
+    wx_loc: "मेरी लोकेशन इस्तेमाल करें", wx_here: "आपकी लोकेशन",
+    wx_loc_fail: "आपकी लोकेशन नहीं मिली। {c} दिखा रहे हैं।",
+    wx_rain: "बारिश", tile_today: "आज", d_today: "आज", d_tomorrow: "कल",
+    wx_place: "{place} का मौसम।",
+    wx_day: "{day}: {cond}। अधिकतम {hi}, न्यूनतम {lo} डिग्री। बारिश की संभावना {p} प्रतिशत।",
+    wx_note: "पूर्वानुमान Open-Meteo से। छिड़काव की सलाह एक सरल मार्गदर्शन है: अपने कृषि विज्ञान केंद्र से पूछें।",
+    wx_choose: "मौसम और छिड़काव की सलाह देखने के लिए ऊपर अपनी जगह चुनें।",
+    loc_gps_fail: "आपकी GPS लोकेशन नहीं मिली। कृपया अपना शहर चुनें या अपना गाँव खोजें।",
+    loc_title: "चरण 1: आपका खेत कहाँ है?",
+    loc_hint: "मौसम और छिड़काव की सलाह सही हो, इसके लिए पहले अपनी जगह चुनें।",
+    loc_gps: "मेरी GPS लोकेशन इस्तेमाल करें",
+    loc_use_city: "{c} इस्तेमाल करें",
+    loc_search_ph: "अपने गाँव या शहर का नाम लिखें",
+    loc_search_go: "खोजें",
+    loc_none: "जगह नहीं मिली। दूसरी वर्तनी आज़माएँ।",
+    loc_searching: "खोज रहे हैं…",
+    loc_set: "जगह चुनी गई: {p}",
+    loc_locked: "फोटो जोड़ने के लिए ऊपर अपनी जगह चुनें।",
+    cond: { clear: "साफ़", cloudy: "बादल", fog: "कोहरा", drizzle: "बूंदाबांदी", rain: "बारिश", storm: "गरज के साथ बारिश" },
+    spray_title: "छिड़काव से पहले",
+    spray_ok: "छिड़काव का अच्छा समय है। हवा शांत होने पर सुबह जल्दी या शाम को देर से छिड़काव करें।",
+    spray_care: "बारिश की कुछ संभावना है ({p}%)। आसमान साफ़ हो तभी छिड़काव करें और शुरू करने से पहले मौसम फिर देखें।",
+    spray_no_rain: "अभी छिड़काव न करें। {d} बारिश की संभावना है ({p}%) और बारिश दवा को धो देगी।",
+    spray_no_wind: "अभी छिड़काव न करें। हवा बहुत तेज़ है ({w} किमी/घंटा) और दवा उड़ जाएगी।",
+    spray_best: "छिड़काव के लिए सबसे अच्छा सूखा दिन: {day}।",
+    spray_none: "अगले 5 दिनों में कोई सूखा दिन नहीं है। कल फिर देखें।",
+    spray_wait: "मौसम लोड नहीं हुआ। आसमान देखें और बारिश से पहले छिड़काव न करें।",
+    h_how: "यह कैसे काम करता है", h_tips: "फोटो के सुझाव", h_expert: "विशेषज्ञ की सलाह चाहिए?", h_know: "जानने योग्य",
+    how1: "एक पत्ती की साफ़ फोटो लें, या रोग का नाम लिखें।",
+    how2: "अपनी भाषा, राज्य और जगह चुनें, फिर “मेरी फसल जाँचें” दबाएँ।",
+    how3: "सलाह पढ़ें, मौसम देखें, या “सुनें” दबाएँ।",
+    tip1: "फ्रेम में एक ही पत्ती रखें।",
+    tip2: "दिन की रोशनी में, बिना छाया के फोटो लें।",
+    tip3: "पत्ती साफ़ दिखे; फ़िल्टर न लगाएँ।",
+    kcc: "किसान कॉल सेंटर", kcc_sub: "किसानों के लिए मुफ़्त हेल्पलाइन, रोज़ सुबह 6 से रात 10 बजे तक।",
+    call: "कॉल करें 1800-180-1551",
+    know1: "सलाह स्रोत सहित ज्ञान-आधार से आती है। भरोसा कम होने पर ऐप साफ़ फोटो माँगता है।",
+    know2: "मात्रा TNAU और ICAR के पेजों से ली गई है। मौसम Open-Meteo से आता है। हमेशा उत्पाद का लेबल पढ़ें और कृषि विज्ञान केंद्र से पूछें।",
+    know3: "फोटो को Google का विज़न AI, Gemini, हमारे जाँचे हुए 8 रोगों के ज्ञान-आधार से मिलाकर देखता है। मात्रा सिर्फ़ ज्ञान-आधार से आती है, AI से नहीं।"
+  }
+};
+
+const LANG_ORDER = ["te", "kn", "hi", "en"];
+const VOICE = { en: "en-IN", kn: "kn-IN", hi: "hi-IN", te: "te-IN" };
+const NATIVE = { en: "English", kn: "ಕನ್ನಡ", hi: "हिन्दी", te: "తెలుగు" };
+const STATES = {
+  "Karnataka": { en: "Karnataka", kn: "ಕರ್ನಾಟಕ", hi: "कर्नाटक", te: "కర్ణాటక" },
+  "Tamil Nadu": { en: "Tamil Nadu", kn: "ತಮಿಳುನಾಡು", hi: "तमिलनाडु", te: "తమిళనాడు" },
+  "Maharashtra": { en: "Maharashtra", kn: "ಮಹಾರಾಷ್ಟ್ರ", hi: "महाराष्ट्र", te: "మహారాష్ట్ర" },
+  "Andhra Pradesh": { en: "Andhra Pradesh", kn: "ಆಂಧ್ರ ಪ್ರದೇಶ", hi: "आंध्र प्रदेश", te: "ఆంధ్రప్రదేశ్" }
+};
+const PLACES = {
+  "Karnataka": { lat: 12.9716, lon: 77.5946, city: { en: "Bengaluru", kn: "ಬೆಂಗಳೂರು", hi: "बेंगलुरु", te: "బెంగళూరు" } },
+  "Tamil Nadu": { lat: 13.0827, lon: 80.2707, city: { en: "Chennai", kn: "ಚೆನ್ನೈ", hi: "चेन्नई", te: "చెన్నై" } },
+  "Maharashtra": { lat: 18.5204, lon: 73.8567, city: { en: "Pune", kn: "ಪುಣೆ", hi: "पुणे", te: "పుణె" } },
+  "Andhra Pradesh": { lat: 16.5062, lon: 80.6480, city: { en: "Vijayawada", kn: "ವಿಜಯವಾಡ", hi: "विजयवाड़ा", te: "విజయవాడ" } }
+};
+const ICON = { clear: "☀️", cloudy: "☁️", fog: "🌫️", drizzle: "🌦️", rain: "🌧️", storm: "⛈️" };
+const PAGES = ["check", "history", "library", "help"];
+const SECTION_ORDER = ["symptoms", "organic", "chemical", "prevention", "practices"];
+const HIST_KEY = "cropdoctor_history_v2";
+
+let lang = "en";
+let file = null;
+let busy = false;
+let typeBusy = false;
+let mode = "photo";
+let page = "check";
+let lastResult = null;          // result currently shown on the Check page
+let namesData = null;           // disease names from /names
+const libCache = {};            // per-language Library data
+let libCrop = "all";
+let libTimer = null;
+let relocId = 0;
+const wx = { gps: null, place: null, data: null, status: "need", reqId: 0 };   // "need" = no location chosen yet
+let locChosen = false;          // true once the farmer has picked a location (needed before a photo)
+
+const $ = (id) => document.getElementById(id);
+const frame = $("frame"), preview = $("preview"), goBtn = $("go"), resultBox = $("result");
+const tr = () => T[lang];
+const fmt = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = text;
+  return n;
+}
+function stateName(s) { return (STATES[s] || {})[lang] || s; }
+function localName(name) {
+  const row = namesData && namesData.diseases.find((x) => x.name === name);
+  return row ? row.names[lang] || name : name;
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 6000);
+}
+
+/* ---------- Voice ---------- */
+const synth = window.speechSynthesis || { cancel() {}, speak() {}, getVoices() { return []; } };
+let speakToken = 0;
+
+function normLang(l) { return String(l).toLowerCase().replace("_", "-"); }
+function voiceAvailable(code) {
+  if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return false;
+  const vs = synth.getVoices();
+  if (!vs.length) return true;                       // voices not loaded yet: try anyway
+  const p = code.slice(0, 2).toLowerCase();
+  return vs.some((v) => normLang(v.lang).startsWith(p));
+}
+function pickVoice(code) {
+  const vs = synth.getVoices();
+  const c = normLang(code);
+  return vs.find((v) => normLang(v.lang) === c) || vs.find((v) => normLang(v.lang).startsWith(c.slice(0, 2)));
+}
+function chunks(text) {
+  const parts = String(text).split(/(?<=[.।!?])\s+/);
+  const out = [];
+  let cur = "";
+  parts.forEach((p) => {
+    if ((cur + " " + p).length > 180 && cur) { out.push(cur); cur = p; }
+    else cur = cur ? cur + " " + p : p;
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+function speakQueue(items, onDone) {
+  synth.cancel();
+  const token = ++speakToken;
+  const list = [];
+  items.forEach((it) => chunks(it.text).forEach((c) => list.push({ text: c, lang: it.lang })));
+  let i = 0;
+  const next = () => {
+    if (token !== speakToken) return;
+    if (i >= list.length) { if (onDone) onDone(); return; }
+    const it = list[i++];
+    const u = new SpeechSynthesisUtterance(it.text);
+    u.lang = it.lang;
+    const v = pickVoice(it.lang);
+    if (v) u.voice = v;
+    u.onend = next;
+    u.onerror = next;
+    synth.speak(u);
+  };
+  next();
+}
+function stopSpeaking() { speakToken++; synth.cancel(); resetListenButtons(); }
+function resetListenButtons() {
+  document.querySelectorAll("[data-listen]").forEach((b) => {
+    b.setAttribute("aria-pressed", "false");
+    b.textContent = tr().listen;
+  });
+}
+function listenButton(buildItems) {
+  const b = el("button", "btn-line", tr().listen);
+  b.type = "button";
+  b.dataset.listen = "1";
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => {
+    if (b.getAttribute("aria-pressed") === "true") { stopSpeaking(); return; }
+    const items = buildItems();
+    if (!voiceAvailable(VOICE[lang])) { toast(fmt(tr().no_voice, { l: NATIVE[lang] })); return; }
+    resetListenButtons();
+    b.setAttribute("aria-pressed", "true");
+    b.textContent = tr().stop;
+    speakQueue(items, resetListenButtons);
+  });
+  return b;
+}
+
+/* ---------- Language ---------- */
+function applyLang(opts) {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((n) => {
+    const key = n.dataset.t;
+    if (key === "choose" && (file || frame.classList.contains("has-photo"))) { n.textContent = tr().change; return; }
+    if (key === "diagnose" && busy) { n.textContent = tr().working; return; }
+    if (key === "type_go" && typeBusy) { n.textContent = tr().type_working; return; }
+    n.textContent = tr()[key];
+  });
+  document.querySelectorAll("[data-ph]").forEach((n) => { n.placeholder = tr()[n.dataset.ph]; });
+  document.querySelectorAll(".langs button").forEach((b) => {
+    b.setAttribute("aria-checked", b.dataset.lang === lang ? "true" : "false");
+  });
+  const sel = $("region");
+  const cur = sel.value || "Karnataka";
+  sel.replaceChildren(...Object.keys(STATES).map((s) => {
+    const o = el("option", null, stateName(s));
+    o.value = s;
+    return o;
+  }));
+  sel.value = cur;
+  stopSpeaking();
+  setTagline();
+  renderQuick();
+  renderWeather();
+  refreshSpray();
+  renderLoc();
+  if (resultBox.classList.contains("notice")) {
+    resultBox.style.display = "none";
+    $("empty").style.display = "";
+  } else if (lastResult && !(opts && opts.skipResult)) {
+    relocalizeResult();
+  }
+  if (page === "history") renderHistory();
+  if (page === "library") loadLibrary();
+}
+function setTagline() {
+  $("tagline").textContent = page === "check" ? tr().tagline : tr()["sub_" + page];
+}
+document.querySelectorAll(".langs button").forEach((b) => {
+  b.addEventListener("click", () => { lang = b.dataset.lang; applyLang(); });
+});
+
+/* ---------- Routing ---------- */
+function route() {
+  const p = location.hash.replace("#/", "");
+  page = PAGES.includes(p) ? p : "check";
+  document.querySelectorAll(".page").forEach((s) => s.classList.toggle("active", s.id === "page-" + page));
+  document.querySelectorAll("#tabs a").forEach((a) => {
+    if (a.dataset.page === page) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  setTagline();
+  if (page === "history") renderHistory();
+  if (page === "library") loadLibrary();
+  stopSpeaking();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Mode: photo or typed name ---------- */
+function setMode(m) {
+  mode = m;
+  $("photo-panel").hidden = m !== "photo";
+  $("type-panel").hidden = m !== "type";
+  document.querySelectorAll(".modes button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === m ? "true" : "false"));
+  if (m === "type") { loadNames(); $("type-input").focus(); }
+}
+document.querySelectorAll(".modes button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+/* ---------- Photo handling ---------- */
+function setPhoto(f) {
+  if (!f || !f.type.startsWith("image/")) return;
+  if (!locChosen) { toast(tr().loc_locked); return; }
+  file = f;
+  preview.src = URL.createObjectURL(f);
+  frame.classList.add("has-photo");
+  $("prompt-text").textContent = tr().change;
+  goBtn.disabled = false;
+  resultBox.style.display = "none";
+  $("empty").style.display = "";
+  lastResult = null;
+  stopSpeaking();
+}
+$("photo").addEventListener("change", (e) => setPhoto(e.target.files[0]));
+frame.addEventListener("click", (e) => { if (!locChosen) { e.preventDefault(); toast(tr().loc_locked); } });
+frame.addEventListener("dragover", (e) => e.preventDefault());
+frame.addEventListener("drop", (e) => { e.preventDefault(); setPhoto(e.dataTransfer.files[0]); });
+
+async function shrink(f, max, quality) {
+  try {
+    const bmp = await createImageBitmap(f);
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * s);
+    c.height = Math.round(bmp.height * s);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", quality));
+    return { blob: blob || f, canvas: c };
+  } catch (e) {
+    return { blob: f, canvas: null };
+  }
+}
+
+/* ---------- Weather and spray advice ---------- */
+function condKey(code) {
+  if (code === 0 || code === 1) return "clear";
+  if (code === 2 || code === 3) return "cloudy";
+  if (code === 45 || code === 48) return "fog";
+  if (code >= 51 && code <= 57) return "drizzle";
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+  if (code >= 95) return "storm";
+  return "cloudy";
+}
+function dayInfo(i) {
+  const d = wx.data && wx.data.daily;
+  if (!d || d.time[i] === undefined) return null;
+  return {
+    date: d.time[i], code: d.weather_code[i],
+    hi: Math.round(d.temperature_2m_max[i]), lo: Math.round(d.temperature_2m_min[i]),
+    p: d.precipitation_probability_max[i] ?? 0, mm: d.precipitation_sum[i] ?? 0,
+    w: d.wind_speed_10m_max[i] ?? 0
+  };
+}
+function dayName(date, long) {
+  return new Date(date + "T12:00:00").toLocaleDateString(VOICE[lang], { weekday: long ? "long" : "short" });
+}
+const isWet = (x) => x.p >= 50 || x.mm >= 2;
+const isDry = (x) => x.p < 30 && x.mm < 1 && x.w < 20;
+
+function sprayInfo() {
+  if (!wx.data) return { level: "wait", text: wx.status === "need" ? tr().wx_choose : tr().spray_wait };
+  const days = [0, 1, 2, 3, 4].map(dayInfo).filter(Boolean);
+  if (!days.length) return { level: "wait", text: tr().spray_wait };
+  const t = days[0], n = days[1];
+  let level = "ok", text = tr().spray_ok;
+  if (isWet(t)) { level = "no"; text = fmt(tr().spray_no_rain, { d: tr().d_today, p: t.p }); }
+  else if (n && isWet(n)) { level = "no"; text = fmt(tr().spray_no_rain, { d: tr().d_tomorrow, p: n.p }); }
+  else if (t.w >= 20) { level = "no"; text = fmt(tr().spray_no_wind, { w: Math.round(t.w) }); }
+  else if (Math.max(t.p, n ? n.p : 0) >= 30) { level = "care"; text = fmt(tr().spray_care, { p: Math.max(t.p, n ? n.p : 0) }); }
+  if (level !== "ok") {
+    const bi = days.findIndex((x, i) => i > 0 && isDry(x));
+    if (bi > 0) text += " " + fmt(tr().spray_best, { day: dayName(days[bi].date, true) });
+    else if (level === "no") text += " " + tr().spray_none;
+  }
+  return { level, text };
+}
+function fillSpray(node) {
+  const s = sprayInfo();
+  node.className = "spray lvl-" + s.level;
+  node.replaceChildren(el("h3", null, tr().spray_title), el("p", null, s.text));
+}
+function refreshSpray() { document.querySelectorAll("[data-spray]").forEach(fillSpray); }
+
+function placeLabel() {
+  if (wx.place) return wx.place.name;
+  if (wx.gps) return tr().wx_here;
+  const r = $("region").value;
+  return PLACES[r].city[lang] + ", " + stateName(r);
+}
+function weatherItems() {
+  const parts = [fmt(tr().wx_place, { place: placeLabel() })];
+  for (let i = 0; i < 5; i++) {
+    const x = dayInfo(i);
+    if (!x) continue;
+    parts.push(fmt(tr().wx_day, {
+      day: i === 0 ? tr().tile_today : dayName(x.date, true), cond: tr().cond[condKey(x.code)],
+      hi: x.hi, lo: x.lo, p: x.p
+    }));
+  }
+  parts.push(tr().spray_title + ". " + sprayInfo().text);
+  return [{ text: parts.join(" "), lang: VOICE[lang] }];
+}
+function renderWeather() {
+  const box = $("wx");
+  const head = el("div", "wx-head");
+  const titles = el("div");
+  titles.append(el("h2", "page-title", tr().wx_title), el("p", "plain-note", wx.status === "need" ? "" : placeLabel()));
+  const loc = el("button", "btn-solid small", tr().wx_loc);
+  loc.type = "button";
+  loc.addEventListener("click", useMyLocation);
+  head.append(titles, loc);
+  const kids = [head];
+  if (wx.status === "need") kids.push(el("p", "plain-note", tr().wx_choose));
+  else if (wx.status === "loading") kids.push(el("p", "plain-note", tr().wx_loading));
+  else if (wx.status === "fail") kids.push(el("p", "plain-note", tr().wx_fail));
+  else {
+    const days = el("div", "days");
+    for (let i = 0; i < 5; i++) {
+      const x = dayInfo(i);
+      if (!x) continue;
+      const k = condKey(x.code);
+      const tile = el("div", "day");
+      const ic = el("div", "ic", ICON[k]);
+      ic.setAttribute("role", "img");
+      ic.setAttribute("aria-label", tr().cond[k]);
+      tile.append(
+        el("div", "dn", i === 0 ? tr().tile_today : dayName(x.date, false)),
+        ic,
+        el("div", "tp", x.hi + "° / " + x.lo + "°"),
+        el("div", "rn", tr().wx_rain + " " + x.p + "%")
+      );
+      days.append(tile);
+    }
+    const sp = el("section");
+    sp.dataset.spray = "1";
+    fillSpray(sp);
+    const actions = el("div", "actions");
+    actions.append(listenButton(weatherItems));
+    kids.push(days, sp, actions, el("p", "plain-note wx-note", tr().wx_note));
+  }
+  box.replaceChildren(...kids);
+}
+async function loadWeather() {
+  saveLoc();
+  const my = ++wx.reqId;
+  const p = wx.place || wx.gps || PLACES[$("region").value];
+  wx.status = "loading";
+  renderWeather();
+  try {
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max" +
+      "&timezone=auto&forecast_days=5";
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("weather");
+    const j = await res.json();
+    if (!j.daily || !j.daily.time) throw new Error("weather");
+    if (my !== wx.reqId) return;
+    wx.data = j;
+    wx.status = "ok";
+  } catch (e) {
+    if (my !== wx.reqId) return;
+    wx.data = null;
+    wx.status = "fail";
+  }
+  renderWeather();
+  refreshSpray();
+}
+function resetWeather() {
+  wx.reqId++;                 // cancel any forecast still loading
+  wx.data = null;
+  wx.status = "need";
+  renderWeather();
+  refreshSpray();
+}
+function useMyLocation() {
+  const fail = () => { wx.gps = null; wx.place = null; setLocChosen(false); resetWeather(); toast(tr().loc_gps_fail); };
+  if (!navigator.geolocation) { fail(); return; }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      wx.gps = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      wx.place = null;
+      setLocChosen(true);
+      loadWeather();
+    },
+    fail,
+    { timeout: 10000, maximumAge: 600000 }
+  );
+}
+
+/* ---------- Location chooser (Step 1, before the photo) ---------- */
+function setLocChosen(v) {
+  locChosen = v;
+  $("photo").disabled = !v;
+  $("photo-panel").classList.toggle("locked", !v);
+  $("loc-locked").hidden = v;
+  goBtn.disabled = !v || !file || busy;
+  renderLoc();
+}
+function renderLoc() {
+  $("loc-city").textContent = fmt(tr().loc_use_city, { c: PLACES[$("region").value].city[lang] });
+  $("loc-status").textContent = locChosen ? fmt(tr().loc_set, { p: placeLabel() }) : "";
+}
+function stateFromAdmin(a) {
+  if (!a) return null;
+  const x = String(a).toLowerCase();
+  return Object.keys(STATES).find((k) => k.toLowerCase() === x || (STATES[k][lang] || "").toLowerCase() === x) || null;
+}
+function pickPlace(r) {
+  const label = [r.name, r.admin2, r.admin1].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
+  wx.place = { lat: r.latitude, lon: r.longitude, name: label };
+  wx.gps = null;
+  const st = stateFromAdmin(r.admin1);
+  if (st) $("region").value = st;
+  $("loc-results").hidden = true;
+  setLocChosen(true);
+  loadWeather();
+}
+async function findPlace() {
+  const q = $("loc-input").value.trim();
+  if (q.length < 2) return;
+  const box = $("loc-results");
+  box.hidden = true;
+  $("loc-status").textContent = tr().loc_searching;
+  try {
+    const url = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) +
+      "&count=6&format=json&countryCode=IN&language=" + lang;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("geo");
+    const j = await res.json();
+    const list = j.results || [];
+    if (!list.length) { $("loc-status").textContent = tr().loc_none; return; }
+    box.replaceChildren(...list.map((r) => {
+      const b = el("button", null, [r.name, r.admin2, r.admin1].filter((v, i, a) => v && a.indexOf(v) === i).join(", "));
+      b.type = "button";
+      b.addEventListener("click", () => pickPlace(r));
+      return b;
+    }));
+    box.hidden = false;
+    renderLoc();
+  } catch (e) {
+    $("loc-status").textContent = tr().wx_fail;
+  }
+}
+$("loc-gps").addEventListener("click", useMyLocation);
+$("loc-city").addEventListener("click", () => { wx.gps = null; wx.place = null; $("loc-results").hidden = true; setLocChosen(true); loadWeather(); });
+$("loc-find").addEventListener("click", findPlace);
+$("loc-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findPlace(); } });
+$("region").addEventListener("change", () => { wx.gps = null; wx.place = null; $("loc-results").hidden = true; setLocChosen(false); resetWeather(); });
+
+/* ---------- Result rendering ---------- */
+function severityKey(s) {
+  const v = (s || "").toLowerCase();
+  if (v.includes("high")) return "high";
+  if (v.includes("low") && !v.includes("medium")) return "low";
+  return "med";
+}
+
+function resultItems(d) {
+  const main = [(d.disease_local || d.disease) + "."];
+  SECTION_ORDER.concat("safety").forEach((k) => { if (d[k]) main.push(tr()[k] + ". " + d[k]); });
+  if (d.organic_product) main.push(tr().org_med + ". " + d.organic_product);
+  if (d.chemical_product) main.push(tr().chem_med + ". " + d.chemical_product);
+  main.push(tr().spray_title + ". " + sprayInfo().text);
+  return [{ text: main.join(" "), lang: VOICE[lang] }];
+}
+
+function shareText(d) {
+  const lines = [(d.disease_local || d.disease) + " (" + (d.crop_local || d.crop) + ")", ""];
+  SECTION_ORDER.concat("safety").forEach((k) => { if (d[k]) lines.push(tr()[k] + ": " + d[k]); });
+  if (d.organic_product) lines.push(tr().org_med + ": " + d.organic_product);
+  if (d.chemical_product) lines.push(tr().chem_med + ": " + d.chemical_product);
+  lines.push(tr().spray_title + ": " + sprayInfo().text);
+  lines.push("", tr().source + ": " + (d.dose_source || d.source));
+  return lines.join("\n");
+}
+
+function shareButton(d) {
+  const b = el("button", "btn-line", tr().share);
+  b.type = "button";
+  b.addEventListener("click", async () => {
+    const text = shareText(d);
+    try {
+      if (navigator.share) { await navigator.share({ title: d.disease_local || d.disease, text }); return; }
+      await navigator.clipboard.writeText(text);
+      b.textContent = tr().copied;
+      setTimeout(() => { b.textContent = tr().share; }, 1800);
+    } catch (e) { /* user cancelled or blocked: nothing to do */ }
+  });
+  return b;
+}
+
+function block(heading, text, cls) {
+  const s = el("section", "blk" + (cls ? " " + cls : ""));
+  s.append(el("h3", null, heading), el("p", null, text));
+  return s;
+}
+
+function showNotice(message) {
+  lastResult = null;
+  resultBox.className = "result notice";
+  resultBox.replaceChildren(el("p", null, message), listenButton(() => [{ text: message, lang: VOICE[lang] }]));
+  resultBox.style.display = "block";
+  $("empty").style.display = "none";
+}
+
+function doseBox(cls, heading, text, original) {
+  const s = el("section", "dose " + cls);
+  s.append(el("h3", null, heading), el("p", null, text));
+  if (original && original !== text) {
+    const o = el("p", "orig");
+    o.append(el("strong", null, tr().english_label + ": "), document.createTextNode(original));
+    s.append(o);
+  }
+  return s;
+}
+
+function showResult(d, opts) {
+  lastResult = d;
+  resultBox.className = "result";
+  const sevKey = severityKey(d.severity);
+
+  const meters = el("div", "meters");
+  let fill = null;
+  if (d.confidence !== null && d.confidence !== undefined) {
+    const confRow = el("div");
+    const top = el("div", "meter-row");
+    top.append(el("span", "meter-name", tr().confidence), el("strong", null, d.confidence + "%"));
+    const track = el("div", "track");
+    fill = el("div", "fill");
+    track.append(fill);
+    confRow.append(top, track);
+    meters.append(confRow);
+  }
+  const sevRow = el("div", "meter-row");
+  sevRow.append(el("span", "meter-name", tr().severity), el("span", "chip sev-" + sevKey, tr().sev[sevKey]));
+  meters.append(sevRow);
+
+  const kids = [el("p", "crop", d.crop_local || d.crop), el("p", "label-bold", tr().disease),
+    el("h2", null, d.disease_local || d.disease), meters];
+  if (d.typed) kids.push(el("p", "dose-note", tr().typed_note));
+  if (d.translated === false) kids.push(el("p", "dose-note", tr().not_translated));
+
+  SECTION_ORDER.forEach((k) => {
+    if (d[k]) kids.push(block(tr()[k], d[k], k === "chemical" ? "last-resort" : ""));
+  });
+  if (d.organic_product) kids.push(doseBox("org", tr().org_med, d.organic_product, d.organic_product_en));
+  if (d.chemical_product) kids.push(doseBox("chem", tr().chem_med, d.chemical_product, d.chemical_product_en));
+  if (d.organic_product || d.chemical_product) kids.push(el("p", "dose-note", tr().dose_note));
+
+  const spray = el("section");
+  spray.dataset.spray = "1";
+  fillSpray(spray);
+  kids.push(spray);
+
+  if (d.safety) {
+    const s = el("section", "safety");
+    s.append(el("h3", null, tr().safety), el("p", null, d.safety));
+    kids.push(s);
+  }
+  const actions = el("div", "actions");
+  actions.append(listenButton(() => resultItems(d)), shareButton(d));
+  kids.push(actions);
+
+  const foot = el("p", "foot");
+  foot.append(el("strong", null, tr().source + ": "),
+    document.createTextNode((d.dose_source ? d.dose_source : d.source) + ". " + tr().disclaimer));
+  kids.push(foot);
+
+  resultBox.replaceChildren(...kids);
+  resultBox.style.display = "block";
+  $("empty").style.display = "none";
+  if (fill) requestAnimationFrame(() => { fill.style.width = d.confidence + "%"; });
+  if (!opts || !opts.quiet) {
+    resultBox.focus({ preventScroll: true });
+    resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+/* Show the same disease again in a newly chosen language. */
+async function relocalizeResult() {
+  if (!lastResult || !lastResult.disease) return;
+  const prev = lastResult;
+  const my = ++relocId;
+  try {
+    const res = await fetch("/disease?name=" + encodeURIComponent(prev.disease) + "&lang=" + lang);
+    const d = await res.json();
+    if (my !== relocId || d.status !== "ok") return;
+    d.confidence = prev.confidence;
+    d.typed = prev.typed;
+    showResult(d, { quiet: true });
+  } catch (e) { /* keep what is on screen */ }
+}
+
+/* ---------- Diagnose from a photo ---------- */
+goBtn.addEventListener("click", async () => {
+  if (!file || busy || !locChosen) return;
+  busy = true;
+  goBtn.disabled = true;
+  frame.classList.add("busy");
+  goBtn.textContent = tr().working;
+  stopSpeaking();
+  try {
+    const big = await shrink(file, 1024, 0.85);
+    const form = new FormData();
+    form.append("file", big.blob, "leaf.jpg");
+    form.append("lang", lang);
+    form.append("region", $("region").value);
+    const res = await fetch("/diagnose", { method: "POST", body: form });
+    const d = await res.json();
+    if (d.status === "ok") {
+      showResult(d);
+      addFeedback(d);
+      const small = await shrink(file, 160, 0.6);
+      saveHistory(d, small.canvas ? small.canvas.toDataURL("image/jpeg", 0.6) : "");
+    } else {
+      showNotice(d.message || tr().problem);
+    }
+  } catch (e) {
+    showNotice(tr().problem);
+  } finally {
+    busy = false;
+    goBtn.disabled = false;
+    frame.classList.remove("busy");
+    goBtn.textContent = tr().diagnose;
+  }
+});
+
+/* ---------- Diagnose from a typed name ---------- */
+async function loadNames() {
+  if (namesData) return;
+  try {
+    const res = await fetch("/names");
+    namesData = await res.json();
+    renderQuick();
+  } catch (e) { /* buttons stay empty; typing still works */ }
+}
+function renderQuick() {
+  const q = $("quick");
+  if (!namesData) { q.replaceChildren(); return; }
+  q.replaceChildren(...namesData.diseases.map((row) => {
+    const b = el("button", null, row.names[lang] || row.name);
+    b.type = "button";
+    b.addEventListener("click", () => openDisease(row.name));
+    return b;
+  }));
+  const picks = $("picks-list");
+  if (!$("picks").hidden && picks.dataset.names) {
+    showPicks(JSON.parse(picks.dataset.names));
+  }
+}
+function showPicks(list) {
+  const box = $("picks-list");
+  box.dataset.names = JSON.stringify(list);
+  box.replaceChildren(...list.map((name) => {
+    const b = el("button", null, localName(name));
+    b.type = "button";
+    b.addEventListener("click", () => openDisease(name));
+    return b;
+  }));
+  $("picks").hidden = false;
+}
+function setTypeBusy(v) {
+  typeBusy = v;
+  $("type-go").disabled = v;
+  $("type-go").textContent = v ? tr().type_working : tr().type_go;
+}
+async function openDisease(name) {
+  if (typeBusy) return;
+  setTypeBusy(true);
+  stopSpeaking();
+  try {
+    const res = await fetch("/disease?name=" + encodeURIComponent(name) + "&lang=" + lang);
+    const d = await res.json();
+    if (d.status === "ok") {
+      $("picks").hidden = true;
+      showResult(d);
+      saveHistory(d, "");
+    } else {
+      showNotice(d.message || tr().problem);
+    }
+  } catch (e) {
+    showNotice(tr().problem);
+  } finally {
+    setTypeBusy(false);
+  }
+}
+async function findByText() {
+  const q = $("type-input").value.trim();
+  if (!q || typeBusy) return;
+  setTypeBusy(true);
+  $("picks").hidden = true;
+  try {
+    const res = await fetch("/lookup?q=" + encodeURIComponent(q));
+    const m = (await res.json()).matches || [];
+    setTypeBusy(false);
+    if (m.length === 1) await openDisease(m[0]);
+    else if (m.length > 1) { await loadNames(); showPicks(m); }
+    else showNotice(tr().type_none);
+  } catch (e) {
+    setTypeBusy(false);
+    showNotice(tr().problem);
+  }
+}
+$("type-go").addEventListener("click", findByText);
+$("type-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findByText(); } });
+
+/* ---------- History (kept in this browser only) ---------- */
+function readHistory() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch (e) { return []; }
+}
+function writeHistory(list) {
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(list)); } catch (e) { /* storage full or blocked */ }
+}
+function saveHistory(d, thumb) {
+  const list = readHistory();
+  list.unshift({ ts: Date.now(), lang, thumb, data: d });
+  writeHistory(list.slice(0, 20));
+}
+
+function renderHistory() {
+  const body = $("hist-body");
+  const list = readHistory();
+  if (!list.length) { body.replaceChildren(el("p", "plain-note", tr().hist_empty)); return; }
+  const ul = el("ul", "hist");
+  list.forEach((item) => {
+    const li = el("li");
+    const btn = el("button");
+    btn.type = "button";
+    const img = el("img");
+    img.alt = "";
+    if (item.thumb) img.src = item.thumb; else img.style.visibility = "hidden";
+    const mid = el("div");
+    mid.append(
+      el("div", "name", item.data.disease_local || item.data.disease),
+      el("div", "when", new Date(item.ts).toLocaleString(VOICE[lang], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))
+    );
+    btn.append(img, mid, el("span", "pct", item.data.confidence != null ? item.data.confidence + "%" : ""));
+    btn.addEventListener("click", () => {
+      lang = item.lang || lang;
+      location.hash = "#/check";
+      applyLang({ skipResult: true });
+      if (item.thumb) { preview.src = item.thumb; frame.classList.add("has-photo"); }
+      file = null;
+      goBtn.disabled = true;
+      showResult(item.data);
+    });
+    li.append(btn);
+    ul.append(li);
+  });
+  const clear = el("button", "btn-solid", tr().hist_clear);
+  clear.type = "button";
+  clear.addEventListener("click", () => { writeHistory([]); renderHistory(); });
+  body.replaceChildren(ul, clear);
+}
+
+/* ---------- Library ---------- */
+async function loadLibrary() {
+  const l = lang;
+  clearTimeout(libTimer);
+  if (libCache[l] && !libCache[l].pending) { renderLibrary(); return; }
+  try {
+    const res = await fetch("/diseases?lang=" + l);
+    libCache[l] = await res.json();
+  } catch (e) {
+    $("lib-list").replaceChildren(el("p", "plain-note", tr().lib_fail));
+    return;
+  }
+  if (l !== lang) return;
+  renderLibrary();
+  if (libCache[l].pending) {
+    libTimer = setTimeout(() => { if (page === "library" && l === lang) loadLibrary(); }, 20000);
+  }
+}
+
+function renderLibrary() {
+  const data = libCache[lang];
+  if (!data) return;
+  $("lib-note").textContent = data.pending ? tr().lib_wait : "";
+  const items = data.items;
+  const crops = [];
+  items.forEach((d) => { if (!crops.find((c) => c.crop === d.crop)) crops.push({ crop: d.crop, label: d.crop_local }); });
+
+  const filters = $("lib-filters");
+  filters.replaceChildren();
+  [{ crop: "all", label: tr().all }, ...crops].forEach((c) => {
+    const b = el("button", null, c.label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", c.crop === libCrop ? "true" : "false");
+    b.addEventListener("click", () => { libCrop = c.crop; renderLibrary(); });
+    filters.append(b);
+  });
+
+  const q = $("lib-search").value.trim().toLowerCase();
+  const list = $("lib-list");
+  list.replaceChildren();
+  items
+    .filter((d) => (libCrop === "all" || d.crop === libCrop) &&
+      (!q || (d.name_local + " " + d.aliases.join(" ")).toLowerCase().includes(q)))
+    .forEach((d) => {
+      const det = el("details", "dz");
+      const sum = el("summary");
+      sum.append(el("span", null, d.name_local), el("span", "crop-chip", d.crop_local));
+      const body = el("div", "dz-body");
+      const rows = [
+        ["symptoms", d.symptoms, ""],
+        ["organic", d.organic_treatment, ""],
+        ["chemical", d.chemical_treatment, "last-resort"],
+        ["org_med", d.organic_product, "dose-lib"],
+        ["chem_med", d.chemical_product, "last-resort dose-lib"],
+        ["prevention", d.prevention, ""],
+        ["practices", d.practices, ""],
+        ["safety", d.safety_note, ""],
+        ["regions_label", (d.regions || []).map(stateName).join(", "), ""]
+      ];
+      rows.forEach(([k, text, cls]) => { if (text) body.append(block(tr()[k], text, cls)); });
+      const src = el("p", "plain-note");
+      src.append(el("strong", null, tr().source + ": "), document.createTextNode(d.dose_source || d.source || ""));
+      body.append(src);
+      det.append(sum, body);
+      list.append(det);
+    });
+}
+$("lib-search").addEventListener("input", renderLibrary);
+
+/* ---------- Start ---------- */
+if (window.speechSynthesis) synth.onvoiceschanged = () => {};
+applyLang({ skipResult: true });
+route();
+loadNames();
+/* ---------- "Was this correct?" feedback (saved on the server in feedback.jsonl) ---------- */
+const FB = {
+  en: ["Was this result correct?", "Yes", "No", "Thank you!"],
+  te: ["ఈ ఫలితం సరైనదేనా?", "అవును", "కాదు", "ధన్యవాదాలు!"],
+  kn: ["ಈ ಫಲಿತಾಂಶ ಸರಿಯಾಗಿದೆಯೇ?", "ಹೌದು", "ಇಲ್ಲ", "ಧನ್ಯವಾದಗಳು!"],
+  hi: ["क्या यह नतीजा सही था?", "हाँ", "नहीं", "धन्यवाद!"],
+};
+function addFeedback(d) {
+  const t = FB[lang] || FB.en;
+  const box = el("div", "plain-note");
+  box.style.cssText = "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px";
+  box.append(el("span", null, t[0]));
+  [[true, t[1]], [false, t[2]]].forEach(([ok, label]) => {
+    const b = el("button", "ghost-btn", label);
+    b.type = "button";
+    b.style.cssText = "padding:6px 16px;border-radius:99px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;font:inherit";
+    b.addEventListener("click", () => {
+      fetch("/feedback", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ disease: d.disease, correct: ok, lang: lang, confidence: d.confidence }) }).catch(() => {});
+      box.replaceChildren(el("strong", null, t[3]));
+    });
+    box.append(b);
+  });
+  resultBox.append(box);
+}
+
+/* ---------- Install as an app + work offline ---------- */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+/* ---------- Remember the farmer's last chosen location (this phone only) ---------- */
+const LOC_KEY = "cropdoctor_loc";
+function saveLoc() {
+  try {
+    localStorage.setItem(LOC_KEY, JSON.stringify({ region: $("region").value, place: wx.place, gps: wx.gps }));
+  } catch (e) { /* storage blocked: the farmer just picks again next time */ }
+}
+function restoreLoc() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LOC_KEY));
+    if (!s || !PLACES[s.region]) return false;
+    $("region").value = s.region;
+    wx.place = s.place || null;
+    wx.gps = s.gps || null;
+    setLocChosen(true);
+    loadWeather();
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- Voice input for the typed disease name ---------- */
+(function () {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;                       // browser has no speech recognition: no mic button
+  const CODES = { en: "en-IN", te: "te-IN", kn: "kn-IN", hi: "hi-IN" };
+  const input = $("type-input");
+  const mic = el("button", "go", "\uD83C\uDF99");
+  mic.type = "button";
+  mic.setAttribute("aria-label", "Speak");
+  mic.style.cssText = "margin:6px 0 0;background:transparent;border:2px solid currentColor;color:inherit";
+  input.insertAdjacentElement("afterend", mic);
+  let rec = null;
+  mic.addEventListener("click", () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = CODES[lang] || "en-IN";
+    rec.interimResults = false;
+    rec.onresult = (e) => { input.value = e.results[0][0].transcript; findByText(); };
+    rec.onend = () => { rec = null; mic.textContent = "\uD83C\uDF99"; };
+    rec.onerror = () => { rec = null; mic.textContent = "\uD83C\uDF99"; };
+    mic.textContent = "\u23F9";
+    try { rec.start(); } catch (e) { rec = null; mic.textContent = "\uD83C\uDF99"; }
+  });
+})();
+
+if (!restoreLoc()) { setLocChosen(false); resetWeather(); }
+</script>
+</body>
+</html>

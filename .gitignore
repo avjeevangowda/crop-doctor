@@ -1,0 +1,7 @@
+.env
+venv/
+__pycache__/
+translations_cache.json
+test_photos/
+results.csv
+feedback.jsonl

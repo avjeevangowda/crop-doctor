@@ -1,0 +1,157 @@
+{
+  "Tomato Early Blight": {
+    "crop": "Tomato",
+    "regions": [
+      "Karnataka",
+      "Tamil Nadu",
+      "Maharashtra",
+      "Andhra Pradesh"
+    ],
+    "symptoms": "FEW, LARGE spots (often 5 to 10 mm or bigger) with clear concentric rings like a target, on older lower leaves, with a yellow halo. Spots can join into big dead patches. NOT many tiny spots, and no tiny black dots in the centre.",
+    "organic_treatment": "Remove and destroy infected leaves. Spray a neem-based product as per label.",
+    "chemical_treatment": "Only if the spread continues: use a recommended copper-based fungicide as per label.",
+    "safety_note": "Read the label, wear gloves and a mask, do not spray before rain.",
+    "prevention": "Rotate crops, avoid wetting leaves, keep plants spaced apart.",
+    "practices": "Use certified seed, drip irrigation instead of overhead watering, remove crop residue after harvest.",
+    "severity": "Medium",
+    "source": "ICAR / TNAU Agritech Portal",
+    "organic_product": "Seed treatment with Trichoderma viride or Pseudomonas fluorescens at 5 g per 100 g of seed. Diluted cow dung can be applied to the root zone of affected plants (the source gives no dose).",
+    "chemical_product": "Mancozeb 75% WP at 2 g per litre of water, sprayed twice at weekly intervals. Other options listed by TNAU: chlorothalonil 2 g per litre, or copper hydroxide 2 g per litre, at fortnightly intervals.",
+    "dose_source": "TNAU Centre for Plant Protection Studies (pest forecasts Aug 2023, Jan 2018); TNAU Organic Farming: Tomato diseases"
+  },
+  "Tomato Late Blight": {
+    "crop": "Tomato",
+    "regions": [
+      "Karnataka",
+      "Tamil Nadu",
+      "Maharashtra",
+      "Andhra Pradesh"
+    ],
+    "symptoms": "Large, irregular, water-soaked greenish-black patches on leaves with no ring pattern. White fuzzy growth on the underside of leaves in humid weather. Dark, greasy-looking patches on stems and fruits. Spreads very fast in cool, wet, cloudy weather.",
+    "organic_treatment": "Remove and destroy infected plants and fruits right away. Keep leaves dry and improve air movement between plants.",
+    "chemical_treatment": "If the disease is spreading: use a fungicide recommended by your agriculture department or Krishi Vigyan Kendra, as per label.",
+    "safety_note": "Read the label, wear gloves and a mask, do not spray before rain.",
+    "prevention": "Avoid planting in waterlogged fields, do not water in the evening, keep spacing wide, avoid planting near infected potato or tomato fields.",
+    "practices": "Use certified seed, use drip irrigation, remove crop residue after harvest, scout the field often in cool and humid weather.",
+    "severity": "High",
+    "source": "ICAR / TNAU Agritech Portal",
+    "organic_product": "Wood ash extract: mix 5 kg of wood ash in 50 litres of water, keep for 2 hours, strain, and spray the liquid on the crop.",
+    "chemical_product": "Mancozeb at 2 g per litre of water, sprayed twice at weekly intervals (TNAU advice for tomato early and late blight).",
+    "dose_source": "TNAU pest forecast Feb 2017; TNAU Organic Farming: Tomato diseases"
+  },
+  "Tomato Septoria Leaf Spot": {
+    "crop": "Tomato",
+    "regions": [
+      "Karnataka",
+      "Tamil Nadu",
+      "Maharashtra",
+      "Andhra Pradesh"
+    ],
+    "symptoms": "MANY SMALL, round spots (about 2 to 3 mm) scattered across the leaf, with dark brown edges and tan or grey-white centres, often with a yellow halo. Tiny black dots may be visible in the centre of spots. NO concentric target rings. Starts on lower leaves and moves up.",
+    "organic_treatment": "Remove infected lower leaves and destroy them. Avoid touching wet plants.",
+    "chemical_treatment": "If the spread continues: use a fungicide recommended by your agriculture department, as per label.",
+    "safety_note": "Read the label, wear gloves and a mask, do not spray before rain.",
+    "prevention": "Rotate crops, water at the base of the plant, keep plants spaced apart, remove weeds around the field.",
+    "practices": "Use clean seed, mulch the soil to stop water splashing onto leaves, remove crop residue after harvest.",
+    "severity": "Medium",
+    "source": "ICAR / TNAU Agritech Portal",
+    "organic_product": "No organic spray with a tested dose was found for Septoria. Options for organic farms: Bacillus subtilis bio-products, or copper-based sprays where your organic standards allow. Use the dose on the product label. Also remove infected leaves, mulch the soil, and ask your Krishi Vigyan Kendra.",
+    "chemical_product": "Mancozeb at 2 g per litre of water, sprayed twice at weekly intervals (TNAU advice for tomato leaf spot). A dose made only for Septoria was not found, so confirm with your Krishi Vigyan Kendra.",
+    "dose_source": "TNAU pest forecast Feb 2017 (tomato leaf spot); Product names from the team's organic_alternatives.xlsx (general practice; source link not yet added)."
+  },
+  "Paddy Blast": {
+    "crop": "Paddy",
+    "regions": [
+      "Karnataka",
+      "Tamil Nadu",
+      "Andhra Pradesh"
+    ],
+    "symptoms": "Distinct DIAMOND or SPINDLE-shaped spots with pointed ends, grey or white centres and brown edges, scattered on the leaf blade. Spots can join and dry the leaf. NOT long yellow or brown stripes running along the leaf edges, and NOT sticky or crusty ooze.",
+    "organic_treatment": "Avoid excess nitrogen, drain excess water, remove infected plants.",
+    "chemical_treatment": "If severe: spray a fungicide recommended by your agriculture department, as per label.",
+    "safety_note": "Read the label, wear gloves and a mask, keep away from water sources.",
+    "prevention": "Use resistant varieties, balanced fertilizer, treated seed.",
+    "practices": "Proper spacing, avoid late planting, monitor fields weekly.",
+    "severity": "High",
+    "source": "ICAR / TNAU Agritech Portal",
+    "organic_product": "Spray Pseudomonas fluorescens talc formulation at 0.5% (5 g per litre of water) from 45 days after transplanting, three times at 10-day intervals. Seed treatment: 10 g per kg of seed.",
+    "chemical_product": "Tricyclazole 75 WP at 1 g per litre of water, or carbendazim 50 WP at 1 g per litre. Spray at the first sign of disease, before 11 AM or after 3 PM. Do not use lower or higher doses.",
+    "dose_source": "TNAU Agritech Portal, Expert System: Rice blast"
+  },
+  "Paddy Brown Spot": {
+    "crop": "Paddy",
+    "regions": [
+      "Karnataka",
+      "Tamil Nadu",
+      "Andhra Pradesh"
+    ],
+    "symptoms": "Small, round to oval dark brown spots, about the size of a sesame seed, with a lighter grey or yellowish centre, scattered on leaves. Spots are smaller and rounder than blast lesions and do not have pointed diamond ends. Common in fields with poor soil nutrition.",
+    "organic_treatment": "Improve soil fertility with compost or farmyard manure. Remove infected plant debris.",
+    "chemical_treatment": "If severe: use a fungicide recommended by your agriculture department, as per label.",
+    "safety_note": "Read the label, wear gloves and a mask, keep away from water sources.",
+    "prevention": "Use healthy, treated seed. Apply balanced fertilizer and do not let the field dry out or go short of nutrients.",
+    "practices": "Soil testing before planting, proper water management, destroy crop stubble after harvest.",
+    "severity": "Medium",
+    "source": "ICAR / TNAU Agritech Portal",
+    "organic_product": "Seed treatment with Pseudomonas fluorescens at 10 g per kg of seed. Spray Bacillus subtilis talc formulation at 0.5% (5 g per litre) at 45, 55 and 65 days after transplanting. Wild tulsi spray: boil 1 kg of leaves in 2 litres of water, strain, and spray 2 ml of this per litre of water, twice at 15-day intervals.",
+    "chemical_product": "Mancozeb 75 WP at 2 g per litre of water, sprayed 2 to 3 times at 10 to 15 day intervals, depending on how bad the disease is.",
+    "dose_source": "TNAU Agritech Portal: Rice brown spot; TNAU Organic Package of Practices for Rice"
+  },
+  "Paddy Bacterial Leaf Blight": {
+    "crop": "Paddy",
+    "regions": [
+      "Karnataka",
+      "Tamil Nadu",
+      "Andhra Pradesh"
+    ],
+    "symptoms": "LONG water-soaked, yellow to orange-brown STRIPES or streaks running along the leaf from the tip or edges, with wavy margins, turning straw-yellow or white and drying. Milky, yellowish or dried crusty ooze droplets on the leaf surface, especially in the morning. Not separate round or diamond-shaped spots.",
+    "organic_treatment": "Avoid excess nitrogen, drain the field, and remove badly infected plants.",
+    "chemical_treatment": "Sprays are limited for this bacterial disease. Consult your agriculture officer or Krishi Vigyan Kendra for the recommended product and follow the label.",
+    "safety_note": "Read the label, wear gloves and a mask, keep away from water sources.",
+    "prevention": "Use resistant varieties and healthy seed. Avoid damaging seedlings when transplanting, and do not move water from infected fields.",
+    "practices": "Balanced fertilizer, clean field bunds of weeds, avoid walking through the field when plants are wet.",
+    "severity": "High",
+    "source": "ICAR / TNAU Agritech Portal",
+    "organic_product": "Neem oil 3% (30 ml per litre of water) or neem seed kernel extract 5% (50 g per litre), or fresh cow dung extract 20%. Spray twice: when the disease first appears, and again after 15 days.",
+    "chemical_product": "Copper hydroxide at 2.5 g per litre of water (TNAU advice for bacterial leaf blight).",
+    "dose_source": "TNAU Organic Package of Practices for Rice; TNAU pest forecasts and agromet advisories"
+  },
+  "Maize Northern Leaf Blight": {
+    "crop": "Maize",
+    "regions": [
+      "Karnataka",
+      "Maharashtra",
+      "Andhra Pradesh"
+    ],
+    "symptoms": "Long, cigar-shaped grey-green or tan lesions, usually 2.5 to 15 cm long, on the leaves. Starts on lower leaves and moves up. Severe cases dry out the whole leaf.",
+    "organic_treatment": "Remove and destroy badly infected leaves and plant debris where practical.",
+    "chemical_treatment": "If the disease reaches upper leaves early: use a fungicide recommended by your agriculture department, as per label.",
+    "safety_note": "Read the label, wear gloves and a mask, do not spray before rain.",
+    "prevention": "Use resistant or tolerant hybrids. Rotate with non-cereal crops.",
+    "practices": "Bury or remove crop residue after harvest, avoid very dense planting, scout the field in humid weather.",
+    "severity": "Medium",
+    "source": "ICAR / TNAU Agritech Portal",
+    "organic_product": "Seed treatment before sowing with Trichoderma at 6 g and Azospirillum at 25 g per kg of seed (helps prevent the disease). Other organic options: Trichoderma or Bacillus bio-products, and neem-based sprays as a support measure. No tested spray dose was found, so use the dose on the product label and ask your Krishi Vigyan Kendra.",
+    "chemical_product": "Mancozeb 75 WP at 2.5 g per litre of water, or hexaconazole 5 EC at 1 ml per litre. Spray as soon as symptoms appear and repeat after 15 days.",
+    "dose_source": "ICAR-Indian Institute of Maize Research: Karnataka recommendations; Product names from the team's organic_alternatives.xlsx (general practice; source link not yet added)."
+  },
+  "Maize Common Rust": {
+    "crop": "Maize",
+    "regions": [
+      "Karnataka",
+      "Maharashtra",
+      "Andhra Pradesh"
+    ],
+    "symptoms": "Small, round to oblong, powdery brick-red or brown pustules scattered on both the upper and lower leaf surfaces. Pustules rub off as rusty powder on the fingers. Leaves turn yellow and dry in severe cases.",
+    "organic_treatment": "Monitor the field and remove badly infected plants early if only a few are affected.",
+    "chemical_treatment": "If severe before flowering: use a fungicide recommended by your agriculture department, as per label.",
+    "safety_note": "Read the label, wear gloves and a mask, do not spray before rain.",
+    "prevention": "Use resistant hybrids and plant at the recommended time so that crops avoid cool, humid weather.",
+    "practices": "Remove crop residue after harvest, avoid late planting, keep fields free of weeds.",
+    "severity": "Low to Medium",
+    "source": "ICAR / TNAU Agritech Portal",
+    "organic_product": "Sow early (May to June) to reduce the risk. Organic options as a support measure: neem oil or Bacillus products, or sulfur-based sprays where your organic standards allow. No tested dose was found, so use the dose on the product label and ask your Krishi Vigyan Kendra.",
+    "chemical_product": "Mancozeb 75 WP at 2 g per litre of water, repeated after 10 days. Or hexaconazole 5 EC at 1 ml per litre, 35 to 50 days after sowing.",
+    "dose_source": "ICAR-Indian Institute of Maize Research: Karnataka recommendations; Product names from the team's organic_alternatives.xlsx (general practice; source link not yet added)."
+  }
+}
