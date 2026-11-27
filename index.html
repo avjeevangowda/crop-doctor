@@ -303,6 +303,10 @@
   .loc .quick { margin-top: 10px; }
   .loc-status { margin-top: 10px; font-weight: 700; color: var(--forest); }
   .locked { opacity: 0.45; }
+  .map-box { margin-top: 12px; }
+  .map-box[hidden] { display: none; }
+  #map { height: 320px; border-radius: 14px; border: 2px solid var(--leaf); z-index: 0; }
+  .map-box .plain-note { margin: 0 0 8px; }
 </style>
 </head>
 <body>
@@ -365,10 +369,19 @@
         <div class="loc-row">
           <button type="button" class="btn-solid small" id="loc-gps" data-t="loc_gps"></button>
           <button type="button" class="btn-solid small" id="loc-city"></button>
+          <button type="button" class="btn-solid small" id="loc-map-btn">📍 <span data-t="loc_map"></span></button>
         </div>
         <div class="loc-row">
           <input type="text" id="loc-input" data-ph="loc_search_ph" autocomplete="off" spellcheck="false">
           <button type="button" class="btn-solid small" id="loc-find" data-t="loc_search_go"></button>
+        </div>
+        <div class="map-box" id="map-box" hidden>
+          <p class="plain-note" data-t="map_hint"></p>
+          <div id="map"></div>
+          <div class="loc-row">
+            <button type="button" class="btn-solid small" id="map-use" data-t="map_use" disabled></button>
+            <button type="button" class="btn-solid small" id="map-close" data-t="map_close"></button>
+          </div>
         </div>
         <div class="quick" id="loc-results" hidden></div>
         <p class="loc-status" id="loc-status" aria-live="polite"></p>
@@ -526,6 +539,12 @@ const T = {
     loc_use_city: "Use {c}",
     loc_search_ph: "Type your village or town",
     loc_search_go: "Search",
+    loc_map: "Pick on map",
+    map_hint: "Tap your village or field on the map. Zoom in for more detail.",
+    map_use: "Use this spot",
+    map_close: "Close",
+    map_fail: "The map could not load. Check your internet.",
+    map_spot: "Selected spot",
     loc_none: "No place found. Try another spelling.",
     loc_searching: "Searching…",
     loc_set: "Location set: {p}",
@@ -604,6 +623,12 @@ const T = {
     loc_use_city: "{c} వాడండి",
     loc_search_ph: "మీ గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి",
     loc_search_go: "వెతకండి",
+    loc_map: "మ్యాప్‌లో ఎంచుకోండి",
+    map_hint: "మ్యాప్‌లో మీ గ్రామం లేదా పొలాన్ని తాకండి. ఎక్కువ వివరాల కోసం జూమ్ చేయండి.",
+    map_use: "ఈ స్థలాన్ని వాడండి",
+    map_close: "మూసివేయండి",
+    map_fail: "మ్యాప్ లోడ్ కాలేదు. ఇంటర్నెట్ చూడండి.",
+    map_spot: "ఎంచుకున్న స్థలం",
     loc_none: "ప్రదేశం దొరకలేదు. వేరే స్పెల్లింగ్ ప్రయత్నించండి.",
     loc_searching: "వెతుకుతోంది…",
     loc_set: "లొకేషన్ ఎంచుకున్నారు: {p}",
@@ -682,6 +707,12 @@ const T = {
     loc_use_city: "{c} ಬಳಸಿ",
     loc_search_ph: "ನಿಮ್ಮ ಹಳ್ಳಿ ಅಥವಾ ಪಟ್ಟಣದ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ",
     loc_search_go: "ಹುಡುಕಿ",
+    loc_map: "ನಕ್ಷೆಯಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಿ",
+    map_hint: "ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಹಳ್ಳಿ ಅಥವಾ ಹೊಲವನ್ನು ಒತ್ತಿ. ಹೆಚ್ಚಿನ ವಿವರಕ್ಕೆ ಜೂಮ್ ಮಾಡಿ.",
+    map_use: "ಈ ಸ್ಥಳ ಬಳಸಿ",
+    map_close: "ಮುಚ್ಚಿ",
+    map_fail: "ನಕ್ಷೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.",
+    map_spot: "ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ",
     loc_none: "ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ.",
     loc_searching: "ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
     loc_set: "ಸ್ಥಳ ಆಯ್ಕೆಯಾಗಿದೆ: {p}",
@@ -760,6 +791,12 @@ const T = {
     loc_use_city: "{c} इस्तेमाल करें",
     loc_search_ph: "अपने गाँव या शहर का नाम लिखें",
     loc_search_go: "खोजें",
+    loc_map: "नक्शे पर चुनें",
+    map_hint: "नक्शे पर अपने गाँव या खेत को छुएँ। ज़्यादा जानकारी के लिए ज़ूम करें।",
+    map_use: "यह जगह इस्तेमाल करें",
+    map_close: "बंद करें",
+    map_fail: "नक्शा लोड नहीं हुआ। इंटरनेट जाँचें।",
+    map_spot: "चुनी गई जगह",
     loc_none: "जगह नहीं मिली। दूसरी वर्तनी आज़माएँ।",
     loc_searching: "खोज रहे हैं…",
     loc_set: "जगह चुनी गई: {p}",
@@ -1211,37 +1248,123 @@ function pickPlace(r) {
   setLocChosen(true);
   loadWeather();
 }
+function nomToPlace(r) {
+  const a = r.address || {};
+  const name = a.village || a.hamlet || a.town || a.city || a.suburb || a.locality || r.name || String(r.display_name || "").split(",")[0];
+  return { name, admin2: a.state_district || a.county || a.district || "", admin1: a.state || "",
+           latitude: parseFloat(r.lat), longitude: parseFloat(r.lon) };
+}
+function placeText(r) { return [r.name, r.admin2, r.admin1].filter((v, i, a) => v && a.indexOf(v) === i).join(", "); }
 async function findPlace() {
   const q = $("loc-input").value.trim();
   if (q.length < 2) return;
   const box = $("loc-results");
   box.hidden = true;
   $("loc-status").textContent = tr().loc_searching;
-  try {
-    const url = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) +
-      "&count=6&format=json&countryCode=IN&language=" + lang;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("geo");
-    const j = await res.json();
-    const list = j.results || [];
-    if (!list.length) { $("loc-status").textContent = tr().loc_none; return; }
-    box.replaceChildren(...list.map((r) => {
-      const b = el("button", null, [r.name, r.admin2, r.admin1].filter((v, i, a) => v && a.indexOf(v) === i).join(", "));
-      b.type = "button";
-      b.addEventListener("click", () => pickPlace(r));
-      return b;
-    }));
-    box.hidden = false;
-    renderLoc();
-  } catch (e) {
-    $("loc-status").textContent = tr().wx_fail;
+  const isPin = /^\d{6}$/.test(q);
+  const jobs = [];
+  if (!isPin) {
+    jobs.push(fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) +
+      "&count=6&format=json&countryCode=IN&language=" + lang)
+      .then((r) => { if (!r.ok) throw 0; return r.json(); }).then((j) => j.results || []));
   }
+  const nomUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=in&accept-language=" +
+    lang + (isPin ? "&postalcode=" + q : "&q=" + encodeURIComponent(q));
+  jobs.push(fetch(nomUrl).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((j) => j.map(nomToPlace)));
+  const settled = await Promise.allSettled(jobs);
+  if (settled.every((x) => x.status === "rejected")) { $("loc-status").textContent = tr().wx_fail; return; }
+  const seen = new Set(), list = [];
+  for (const x of settled) {
+    if (x.status !== "fulfilled") continue;
+    for (const r of x.value) {
+      const key = placeText(r).toLowerCase();
+      if (!r.name || !isFinite(r.latitude) || seen.has(key)) continue;
+      seen.add(key); list.push(r);
+    }
+  }
+  if (!list.length) { $("loc-status").textContent = tr().loc_none; return; }
+  box.replaceChildren(...list.slice(0, 8).map((r) => {
+    const b = el("button", null, placeText(r));
+    b.type = "button";
+    b.addEventListener("click", () => pickPlace(r));
+    return b;
+  }));
+  box.hidden = false;
+  renderLoc();
 }
+
+/* ---------- Tap-on-map picker (Leaflet + OpenStreetMap, loaded only when opened) ---------- */
+const map = { obj: null, marker: null, pick: null, loading: null };
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (map.loading) return map.loading;
+  map.loading = new Promise((resolve, reject) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    js.onload = resolve;
+    js.onerror = () => { map.loading = null; reject(new Error("leaflet")); };
+    document.head.appendChild(js);
+  });
+  return map.loading;
+}
+async function openMap() {
+  const boxM = $("map-box");
+  if (!boxM.hidden) { boxM.hidden = true; return; }
+  try { await loadLeaflet(); } catch (e) { toast(tr().map_fail); return; }
+  boxM.hidden = false;
+  const c = wx.place || wx.gps || PLACES[$("region").value];
+  if (!map.obj) {
+    map.obj = L.map("map").setView([c.lat, c.lon], 12);
+    const street = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" });
+    const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      { maxZoom: 19, attribution: "Imagery &copy; Esri" });
+    street.addTo(map.obj);
+    L.control.layers({ "Map": street, "Satellite": sat }).addTo(map.obj);
+    map.obj.on("click", (e) => {
+      map.pick = { lat: e.latlng.lat, lon: e.latlng.lng };
+      if (map.marker) map.marker.setLatLng(e.latlng); else map.marker = L.marker(e.latlng).addTo(map.obj);
+      $("map-use").disabled = false;
+    });
+  } else {
+    map.obj.setView([c.lat, c.lon], map.obj.getZoom());
+  }
+  setTimeout(() => map.obj.invalidateSize(), 50);
+}
+async function useMapSpot() {
+  if (!map.pick) return;
+  const { lat, lon } = map.pick;
+  let name = null, admin1 = "";
+  $("loc-status").textContent = tr().loc_searching;
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 6000);
+    const res = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&accept-language=" +
+      lang + "&lat=" + lat + "&lon=" + lon, { signal: ctl.signal });
+    clearTimeout(t);
+    if (res.ok) { const p = nomToPlace(await res.json()); name = placeText(p) || null; admin1 = p.admin1; }
+  } catch (e) { /* no name: the coordinates still work */ }
+  wx.place = { lat, lon, name: name || tr().map_spot + " (" + lat.toFixed(3) + ", " + lon.toFixed(3) + ")" };
+  wx.gps = null;
+  const st = stateFromAdmin(admin1);
+  if (st) $("region").value = st;
+  $("loc-results").hidden = true;
+  $("map-box").hidden = true;
+  setLocChosen(true);
+  loadWeather();
+}
+$("loc-map-btn").addEventListener("click", openMap);
+$("map-use").addEventListener("click", useMapSpot);
+$("map-close").addEventListener("click", () => { $("map-box").hidden = true; });
 $("loc-gps").addEventListener("click", useMyLocation);
 $("loc-city").addEventListener("click", () => { wx.gps = null; wx.place = null; $("loc-results").hidden = true; setLocChosen(true); loadWeather(); });
 $("loc-find").addEventListener("click", findPlace);
 $("loc-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findPlace(); } });
-$("region").addEventListener("change", () => { wx.gps = null; wx.place = null; $("loc-results").hidden = true; setLocChosen(false); resetWeather(); });
+$("region").addEventListener("change", () => { $("map-box").hidden = true; wx.gps = null; wx.place = null; $("loc-results").hidden = true; setLocChosen(false); resetWeather(); });
 
 /* ---------- Result rendering ---------- */
 function severityKey(s) {
