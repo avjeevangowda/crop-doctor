@@ -18,6 +18,9 @@
 
 Crop Doctor helps farmers find out what is wrong with a crop leaf. The farmer takes a photo, and the app names the likely disease and gives treatment advice in English, Telugu, Kannada or Hindi. It also shows the local weather and a simple spray guide.
 
+<img width="1917" height="1078" alt="Screenshot 2026-11-27 210129" src="https://github.com/user-attachments/assets/a7341a39-90eb-4218-9885-21a5ab9c2afb" />
+
+
 ## What it does
 
 - **Photo diagnosis.** Upload a leaf photo and get the likely disease, a confidence level, symptoms, organic and chemical treatment with doses, prevention and safe-spraying notes.
