@@ -12,8 +12,6 @@
 
 **Demo video:** https://youtube.com/shorts/eGc44G71iYU
 
-**Supporting documents (screenshots and extra files):** https://drive.google.com/drive/folders/1CbkMlbRjp2XJqUBbQIhH96FBfDIySBNq?usp=drive_link
-
 **Source code:** https://github.com/avjeevangowda/crop-doctor
 
 Crop Doctor helps farmers find out what is wrong with a crop leaf. The farmer takes a photo, and the app names the likely disease and gives treatment advice in English, Telugu, Kannada or Hindi. It also shows the local weather and a simple spray guide.
