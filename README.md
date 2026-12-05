@@ -1,4 +1,4 @@
-﻿# 🏆 Avishkaar Season 4: Virtual Hackathon
+﻿# 🏆 Homingo Hackathon
 
 ---
 
